@@ -7,13 +7,18 @@ import { GlassStage, type GlassMaterial } from "@/skill/glass/glass"
 
 import { Composer, UploadLayer } from "./parts"
 import { PROMPT, buildScript, frameAt, start, type Point, type Popup, type Target, type Ui } from "./script"
+import { Navbar, Thread } from "./thread"
 
 // A minimal model picker, played like a film for recording (not a skill).
 // The sky fills the window. On it, a chat window in a liquid glass frame
 // (the liquid-glass-web skill's renderer draws the frame), the composer at
 // the window's foot, and the app's own solid popups. The script: pick a
 // model, favourite it, set an effort and a speed, look at adding files,
-// pick a tool, type, check the context, send.
+// pick a tool, type, check the context, send. Then the answer: the title in
+// the navbar, the model thinking (the hand switches the theme meanwhile),
+// reasoning, a task, a failed script's stack trace, the reply streaming in,
+// and a look back that opens each part. The thread follows the answer as
+// it grows, an eased glide like ZeroSight's chat, never a jump.
 //
 // Motion after Emil Kowalski and Apple. The glass frame materializes (its
 // optics ramp up, it never fades) and the window arrives out of a light
@@ -101,6 +106,8 @@ export function PickerDemo() {
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
+  const threadRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
   const arrowRef = useRef<SVGSVGElement>(null)
@@ -148,6 +155,40 @@ export function PickerDemo() {
     let last = ""
     let lastCaret = false
 
+    // The theme: the page's own, switched while the hand has it switched.
+    // A switch cross-fades the whole frame (a view transition).
+    const html = document.documentElement
+    let base = html.classList.contains("dark")
+    let flipped = false
+    const theme = (fade: boolean) => {
+      const dark = base !== flipped
+      if (html.classList.contains("dark") === dark) return
+      const apply = () => html.classList.toggle("dark", dark)
+      if (fade && "startViewTransition" in document) document.startViewTransition(apply)
+      else apply()
+    }
+
+    // The thread's scroll: a glide toward its target each frame, the end of
+    // the answer or the part the film looks at.
+    let scroll = 0
+    let lastT = -1
+    const follow = (t: number, focus: string | null) => {
+      const view = threadRef.current
+      const content = contentRef.current
+      if (!view || !content) return
+      const max = Math.max(0, content.offsetHeight - view.clientHeight)
+      let target = max
+      const node = focus ? q(focus) : null
+      if (node) {
+        const top = node.getBoundingClientRect().top - content.getBoundingClientRect().top
+        target = Math.min(max, Math.max(0, top - 28))
+      }
+      const dt = t - lastT
+      lastT = t
+      scroll = dt > 0 && dt < 0.25 ? scroll + (target - scroll) * (1 - Math.exp(-dt / 0.16)) : target
+      content.style.transform = `translate3d(0, ${(-scroll).toFixed(2)}px, 0)`
+    }
+
     const draw = (t: number) => {
       const f = frameAt(t, script, locate, mobile)
       const key = JSON.stringify(f.ui)
@@ -159,6 +200,11 @@ export function PickerDemo() {
         lastCaret = f.caret
         setCaret(f.caret)
       }
+      if (f.ui.flipped !== flipped) {
+        flipped = f.ui.flipped
+        theme(true)
+      }
+      follow(t, f.ui.focus)
 
       // The hand: one transform on the GPU, its look and presence.
       const cursor = cursorRef.current
@@ -272,10 +318,10 @@ export function PickerDemo() {
           raf = requestAnimationFrame(tick)
         }
       } else if (event.key === "d" || event.key === "D") {
-        const dark = !document.documentElement.classList.contains("dark")
-        document.documentElement.classList.toggle("dark", dark)
+        base = !base
+        theme(false)
         try {
-          localStorage.setItem("theme", dark ? "dark" : "light")
+          localStorage.setItem("theme", base ? "dark" : "light")
         } catch {
           // Private mode: the switch still works for this page.
         }
@@ -286,6 +332,8 @@ export function PickerDemo() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener("keydown", onKey)
+      flipped = false
+      theme(false)
       resize.disconnect()
       mark("hover", null)
       mark("press", null)
@@ -304,8 +352,16 @@ export function PickerDemo() {
       <style>
         {`.picker{--pk-surface:oklch(1 0 0);--pk-ink:oklch(0.2 0.004 260);--pk-soft:oklch(0.2 0.004 260/0.55);--pk-line:oklch(0.2 0.004 260/0.1);--pk-line-strong:oklch(0.2 0.004 260/0.22);--pk-fill:oklch(0.2 0.004 260/0.05);--pk-fill-strong:oklch(0.2 0.004 260/0.08);--pk-track:oklch(0.2 0.004 260/0.07);--pk-thumb:oklch(1 0 0);--pk-accent:oklch(0.685 0.169 237.323)}
 .dark .picker{--pk-surface:oklch(0.19 0.004 260);--pk-ink:oklch(0.97 0 0);--pk-soft:oklch(0.97 0 0/0.55);--pk-line:oklch(1 0 0/0.1);--pk-line-strong:oklch(1 0 0/0.22);--pk-fill:oklch(1 0 0/0.06);--pk-fill-strong:oklch(1 0 0/0.1);--pk-track:oklch(1 0 0/0.08);--pk-thumb:oklch(1 0 0/0.16)}
+.picker{--background:var(--pk-surface);--foreground:var(--pk-ink);--muted:var(--pk-fill-strong);--muted-foreground:var(--pk-soft);--border:var(--pk-line);--ring:var(--pk-accent);--destructive:oklch(0.577 0.245 27.325)}
+.dark .picker{--destructive:oklch(0.704 0.191 22.216)}
 .pk-chip{animation:pk-chip 260ms cubic-bezier(0.23,1,0.32,1)}
-@keyframes pk-chip{from{opacity:0;transform:scale(0.9)}}`}
+@keyframes pk-chip{from{opacity:0;transform:scale(0.9)}}
+.pk-word{animation:pk-word 420ms cubic-bezier(0.23,1,0.32,1) both}
+@keyframes pk-word{from{opacity:0;filter:blur(3px)}}
+.pk-row{animation:pk-row 360ms cubic-bezier(0.23,1,0.32,1) both}
+@keyframes pk-row{from{opacity:0;transform:translateY(4px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:cubic-bezier(0.23,1,0.32,1)}
+@media (prefers-reduced-motion:reduce){.pk-word,.pk-row{animation:none}}`}
       </style>
 
       {/* The sky, full bleed. The glass frame is drawn on it. */}
@@ -331,16 +387,20 @@ export function PickerDemo() {
               mobile ? "h-full" : "h-[min(40rem,calc(100dvh-6rem))]"
             )}
           >
-            {/* The thread: empty until the message is sent. */}
-            <div className="relative flex min-h-0 flex-1 flex-col justify-start overflow-hidden px-5 pt-6 sm:px-8">
+            <Navbar ui={ui} />
+            {/* The thread: empty until the message is sent. The film moves
+                its content, the edges fade it out under the navbar and
+                above the composer. */}
+            <div
+              ref={threadRef}
+              className="relative min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-20px),transparent)]"
+            >
               {/* Where the hand clicks outside a menu to close it: empty
                   thread, clear of every popup. */}
               <span data-pk="outside" aria-hidden className="absolute top-[14%] left-[16%] size-1" />
-              {ui.submitting && (
-                <div className="pk-chip ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-(--pk-fill-strong) px-4 py-2.5 text-[15px] leading-relaxed">
-                  {PROMPT}
-                </div>
-              )}
+              <div ref={contentRef} className="px-5 pt-3 pb-6 will-change-transform sm:px-8">
+                <Thread ui={ui} />
+              </div>
             </div>
             <div className="p-3 sm:p-4">
               <Composer ui={ui} mobile={mobile} caret={caret} text={PROMPT} />

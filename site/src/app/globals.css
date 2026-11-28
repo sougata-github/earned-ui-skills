@@ -2,6 +2,8 @@
 /* The wall's tokens, structure, opening and pieces: the widget skill's own
    file. The whole site is drawn in these tokens. */
 @import "../skill/widget/bento.css";
+/* The shadcn pieces' colour names and the shimmer utility. */
+@import "./shadcn.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

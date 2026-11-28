@@ -573,13 +573,13 @@ export function Composer({
             aria-label="Send"
             className={cn(
               "grid size-9 shrink-0 place-items-center rounded-full bg-(--pk-accent) text-white transition-[opacity,transform] duration-150 ease-out data-[press]:scale-[0.94]",
-              !ready && !ui.submitting && "opacity-45"
+              !ready && !ui.busy && "opacity-45"
             )}
           >
             <HugeiconsIcon
               strokeWidth={2.5}
-              icon={ui.submitting ? LoaderIcon : ArrowUp02Icon}
-              className={ui.submitting ? "size-4.5 animate-spin" : "size-4"}
+              icon={ui.busy ? LoaderIcon : ArrowUp02Icon}
+              className={ui.busy ? "size-4.5 animate-spin" : "size-4"}
             />
           </span>
         </div>

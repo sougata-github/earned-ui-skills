@@ -2,6 +2,7 @@
 // demo's: any frame is drawn from its time alone, so the loop restarts
 // cleanly and a recording can start anywhere.
 
+import { REASONING_WORDS, REPLY_WORDS, TASK } from "./copy"
 import type { Provider } from "./provider-icons"
 
 export type Tab = "favorites" | Provider
@@ -26,6 +27,27 @@ export type Ui = {
   model: string
   tool: Tool | null
   submitting: boolean
+  /** The agent is working on the sent message. */
+  busy: boolean
+  /** The hand switched the theme. */
+  flipped: boolean
+  /** The chat's title is in the navbar. */
+  titled: boolean
+  think: "off" | "on" | "done"
+  thinkSecs: number
+  /** Reasoning words streamed so far. */
+  thought: number
+  thinkOpen: boolean
+  /** The task's steps done, -1 before it starts. */
+  task: number
+  taskOpen: boolean
+  stack: "off" | "running" | "error"
+  stackOpen: boolean
+  /** Reply words streamed so far. */
+  replied: number
+  /** What the thread scrolls to: an element by its `data-pk`, or null to
+   *  follow the end of the answer. */
+  focus: string | null
 }
 
 export const start = (): Ui => ({
@@ -42,6 +64,19 @@ export const start = (): Ui => ({
   model: "claude-opus-5-5",
   tool: null,
   submitting: false,
+  busy: false,
+  flipped: false,
+  titled: false,
+  think: "off",
+  thinkSecs: 0,
+  thought: 0,
+  thinkOpen: false,
+  task: -1,
+  taskOpen: false,
+  stack: "off",
+  stackOpen: false,
+  replied: 0,
+  focus: null,
 })
 
 export const PROMPT = "Compare Q3 churn by plan and draft a short summary for the team"
@@ -57,6 +92,8 @@ export type Step =
   | { at: number; dur: number; kind: "click"; act: Act; to: Target }
   | { at: number; dur: number; kind: "set"; act: Act }
   | { at: number; dur: number; kind: "type" }
+  /** Runs every frame from `at`, with its progress (a stream). */
+  | { at: number; dur: number; kind: "run"; act: (ui: Ui, k: number) => void }
 
 // Key times: a steady hand, a little slower after a space, with a fixed
 // jitter so every pass types the same way.
@@ -151,14 +188,75 @@ export function buildScript(mobile: boolean) {
   // Leaving the ring for send closes its card.
   steps.push({ at: t, dur: 0, kind: "set", act: toggle("ring", false) })
   move({ pk: "send" }, 0.5)
+  const sent = t
   click(
     (ui) => {
       ui.submitting = true
+      ui.busy = true
       ui.typed = 0
       ui.focused = false
     },
-    2.2
+    0.35
   )
+
+  // 4. The answer. The title lands, the model thinks (the hand switches the
+  //    theme meanwhile), the reasoning streams open and closes when done,
+  //    then the task, a failed chart script, and the reply streaming in.
+  //    Each part opens while it runs and closes when it is done.
+  const cue = (at: number, act: (ui: Ui) => void) =>
+    steps.push({ at, dur: 0, kind: "set", act })
+  const run = (at: number, dur: number, act: (ui: Ui, k: number) => void) =>
+    steps.push({ at, dur, kind: "run", act })
+
+  cue(sent + 0.5, (ui) => (ui.titled = true))
+  const thinkAt = sent + 0.9
+  cue(thinkAt, (ui) => (ui.think = "on"))
+  move({ pk: "mode" }, 0.8)
+  wait(0.2)
+  click((ui) => (ui.flipped = true), 0.4)
+  move(REST, 1)
+
+  const streamAt = sent + 2.4
+  const streamFor = REASONING_WORDS / 26
+  cue(streamAt, (ui) => (ui.thinkOpen = true))
+  run(streamAt, streamFor, (ui, k) => (ui.thought = Math.ceil(k * REASONING_WORDS)))
+  const thoughtAt = streamAt + streamFor + 0.3
+  cue(thoughtAt, (ui) => {
+    ui.think = "done"
+    ui.thinkSecs = Math.round(thoughtAt - thinkAt)
+    ui.thinkOpen = false
+  })
+
+  const taskAt = thoughtAt + 0.45
+  const STEP = 0.95
+  cue(taskAt, (ui) => {
+    ui.task = 0
+    ui.taskOpen = true
+  })
+  TASK.steps.forEach((_, i) => cue(taskAt + (i + 1) * STEP, (ui) => (ui.task = i + 1)))
+  const taskDoneAt = taskAt + TASK.steps.length * STEP
+  cue(taskDoneAt + 0.4, (ui) => (ui.taskOpen = false))
+
+  const stackAt = taskDoneAt + 0.8
+  cue(stackAt, (ui) => (ui.stack = "running"))
+  cue(stackAt + 1.3, (ui) => (ui.stack = "error"))
+
+  const replyAt = stackAt + 1.8
+  const replyFor = REPLY_WORDS / 24
+  run(replyAt, replyFor, (ui, k) => (ui.replied = Math.ceil(k * REPLY_WORDS)))
+  cue(replyAt + replyFor, (ui) => (ui.busy = false))
+
+  // 5. A look back: the thread scrolls to each part and the hand opens it,
+  //    the reasoning, the task's steps, then the stack trace.
+  t = Math.max(t, replyAt + replyFor + 0.8)
+  const look = (pk: string, act: Act, read: number) => {
+    cue(t, (ui) => (ui.focus = pk))
+    wait(0.6)
+    go(pk, act, read)
+  }
+  look("think", (ui) => (ui.thinkOpen = true), 1.9)
+  look("task", (ui) => (ui.taskOpen = true), 1.5)
+  look("stack", (ui) => (ui.stackOpen = true), 2.4)
   move(REST, 1)
   wait(0.6)
   steps.push({ at: t, dur: 0, kind: "set", act: (ui) => (ui.shown = false) })
@@ -224,6 +322,8 @@ export function frameAt(
       touch = t - step.at < 0.42 ? 1 : 0
     } else if (step.kind === "set") {
       step.act(ui, step.at)
+    } else if (step.kind === "run") {
+      step.act(ui, k)
     } else {
       const elapsed = t - step.at
       ui.typed = KEYS.filter((key) => key <= elapsed).length
