@@ -231,6 +231,9 @@ function Band({
   )
 }
 
+/** The end of a list that scrolls, faded over its last 28px. */
+const FADE_END = "[mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]"
+
 function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
   const favorites = new Set(ui.favorites)
   const listed =
@@ -247,7 +250,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
         "shrink-0 [scrollbar-width:none] bg-(--pk-fill)",
         mobile
           ? "w-full overflow-x-auto border-b border-(--pk-line)"
-          : "flex w-14 flex-col items-center overflow-y-auto border-r border-(--pk-line) py-2"
+          : cn("flex w-14 flex-col items-center overflow-y-auto border-r border-(--pk-line) py-2", FADE_END)
       )}
     >
       <ToggleGroup
@@ -288,6 +291,8 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
     <div
       className={cn(
         "flex min-w-0 flex-1 [scrollbar-width:none] flex-col gap-0.5 overflow-y-auto p-1.5",
+        // A row cut by the bands below fades out instead of showing a sliver.
+        FADE_END,
         mobile && "max-h-56"
       )}
     >
