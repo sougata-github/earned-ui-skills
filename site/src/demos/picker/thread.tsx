@@ -10,6 +10,8 @@ import {
   Sun01Icon,
 } from "@hugeicons/core-free-icons"
 
+import { Toggle } from "@ui-sdk/react/toggle"
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   Trace,
@@ -40,7 +42,7 @@ const handTrigger =
   "transition-[color,scale] duration-150 ease-out data-[hover]:text-foreground data-[press]:scale-[0.98] [&>[data-slot=trace-icon]]:transition-[opacity,rotate]"
 const handLine = "in-[[data-hover]]:text-foreground"
 
-export function Navbar({ ui }: { ui: Ui }) {
+export function Navbar({ ui, dark }: { ui: Ui; dark: boolean }) {
   return (
     <div className="flex h-13 shrink-0 items-center gap-2 pr-3 pl-5 sm:pr-4 sm:pl-6">
       <p
@@ -55,9 +57,11 @@ export function Navbar({ ui }: { ui: Ui }) {
       </p>
       {/* The theme switch: the sun in light, the moon in dark, turning
           through each other. */}
-      <span
+      <Toggle
         data-pk="mode"
-        aria-label="Switch theme"
+        aria-label="Dark mode"
+        pressed={dark}
+        onPressedChange={still}
         className="relative grid size-8 place-items-center rounded-full text-(--pk-soft) transition-[background-color,color,scale] duration-150 ease-out data-[hover]:bg-(--pk-fill) data-[hover]:text-(--pk-ink) data-[press]:scale-[0.94]"
       >
         <HugeiconsIcon
@@ -70,10 +74,12 @@ export function Navbar({ ui }: { ui: Ui }) {
           strokeWidth={2}
           className="absolute size-4.5 scale-50 rotate-90 opacity-0 transition-[opacity,scale,rotate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] dark:scale-100 dark:rotate-0 dark:opacity-100"
         />
-      </span>
+      </Toggle>
       {/* The account: the accent blue, a gradient to the bottom right. */}
       <Avatar className="size-7">
-        <AvatarFallback className="bg-(--pk-accent) bg-linear-to-br from-[oklch(0.78_0.13_225)] to-(--pk-accent)" />
+        <AvatarFallback className="bg-(--pk-accent) bg-linear-to-br from-[oklch(0.78_0.13_225)] to-(--pk-accent)">
+          <span className="sr-only">Your account</span>
+        </AvatarFallback>
       </Avatar>
     </div>
   )

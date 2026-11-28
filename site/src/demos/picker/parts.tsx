@@ -19,6 +19,14 @@ import {
   Tick02Icon,
   UploadSquare01Icon,
 } from "@hugeicons/core-free-icons"
+import { Button } from "@ui-sdk/react/button"
+import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/react/meter"
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control"
+import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle"
 
 import { MODELS, PROVIDERS } from "./catalog"
 import { ProviderIcon } from "./provider-icons"
@@ -33,6 +41,18 @@ const PROMPT_LENGTH = PROMPT.length
 //
 // Everything the cursor visits carries `data-pk`. The film sets
 // `data-hover` and `data-press` on it, so hover and press read as a hand's.
+//
+// Every control is a real one, on UI SDK's primitives (@ui-sdk/react): a
+// button is a Button, a choice of a few is a SegmentedControl, the
+// providers are a ToggleGroup, a model, a heart and a tool are Toggles, the
+// context is a Meter. They bring the roles, names, pressed and checked
+// states and keyboard behaviour, and are styled here exactly as before. The
+// film owns their values: each is controlled, and a change it did not make
+// is ignored (`still`). While it plays the window is inert, so only the
+// film moves them.
+
+/** The film decides every value: a change from anywhere else is ignored. */
+const still = () => {}
 
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ")
 
@@ -138,33 +158,32 @@ function Segments<T extends string>({
   label: string
   prefix: string
 }) {
-  const index = Math.max(0, items.findIndex((i) => i.id === active))
   return (
-    <div
-      role="tablist"
+    <SegmentedControl
       aria-label={label}
+      value={active}
+      onValueChange={still}
       className={cn(
         "relative inline-grid auto-cols-fr grid-flow-col rounded-2xl bg-(--pk-track) p-1",
-        wide ? "h-10 w-full" : "h-8 shrink-0 [&_span[role=tab]]:px-2 [&_span[role=tab]]:text-xs"
+        wide ? "h-10 w-full" : "h-8 shrink-0"
       )}
     >
-      {/* One thumb, gliding on the house curve. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-(--pk-thumb) shadow-[0_1px_2px_rgb(0_0_0/0.1)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-transform"
-        style={{
-          width: `calc((100% - 0.5rem) / ${items.length})`,
-          transform: `translate3d(${index * 100}%, 0, 0)`,
-        }}
+      {/* One thumb, measured by the control and gliding to the checked item
+          on the house curve, as a transform. */}
+      <SegmentedControlIndicator
+        className={cn(
+          "pointer-events-none absolute top-(--segmented-control-indicator-top) left-0 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) translate-x-(--segmented-control-indicator-left) rounded-xl bg-(--pk-thumb) shadow-[0_1px_2px_rgb(0_0_0/0.1)] will-change-transform",
+          "transition-[translate,width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] data-[activation-direction=none]:transition-none"
+        )}
       />
       {items.map((item) => (
-        <span
+        <SegmentedControlItem
           key={item.id}
-          role="tab"
-          aria-selected={item.id === active}
+          value={item.id}
           data-pk={`${prefix}-${item.id}`}
           className={cn(
-            "relative z-10 flex min-w-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-medium text-(--pk-soft) transition-[color,transform] duration-150 ease-out data-[hover]:text-(--pk-ink) data-[press]:scale-[0.97]",
+            "relative z-10 flex min-w-0 items-center justify-center gap-1 rounded-xl font-medium text-(--pk-soft) transition-[color,transform] duration-150 ease-out data-[hover]:text-(--pk-ink) data-[press]:scale-[0.97]",
+            wide ? "px-3 text-sm" : "px-2 text-xs",
             item.id === active && "text-(--pk-ink)"
           )}
         >
@@ -176,9 +195,9 @@ function Segments<T extends string>({
             />
           )}
           <span className="truncate">{item.label}</span>
-        </span>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </SegmentedControl>
   )
 }
 
@@ -228,12 +247,18 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
           : "flex w-14 flex-col items-center overflow-y-auto border-r border-(--pk-line) py-2"
       )}
     >
-      <div className={mobile ? "flex w-max gap-2 px-2 py-2" : "flex flex-col items-center gap-2"}>
+      <ToggleGroup
+        aria-label="Providers"
+        value={[ui.tab]}
+        onValueChange={still}
+        className={mobile ? "flex w-max gap-2 px-2 py-2" : "flex flex-col items-center gap-2"}
+      >
         {tabs.map((tab) => (
-          <span
+          <Toggle
             key={tab}
+            value={tab}
             data-pk={`rail-${tab}`}
-            aria-label={tab}
+            aria-label={tab === "favorites" ? "Favourites" : PROVIDERS.find((p) => p.id === tab)!.name}
             className={cn(
               "grid size-9 shrink-0 place-items-center rounded-xl text-(--pk-soft)",
               onSolid,
@@ -250,9 +275,9 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
             ) : (
               <ProviderIcon provider={tab} className="size-4" />
             )}
-          </span>
+          </Toggle>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   )
 
@@ -272,7 +297,13 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
             data-pk={`model-${m.id}`}
             className={cn("flex min-w-0 items-stretch rounded-xl text-sm", onSolid, selected && "bg-(--pk-fill-strong)")}
           >
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-2">
+            {/* The model is a toggle (pressed when chosen), the heart a
+                toggle beside it, never one inside the other. */}
+            <Toggle
+              pressed={selected}
+              onPressedChange={still}
+              className="flex min-w-0 flex-1 flex-col items-start gap-0.5 px-2 py-2 text-left"
+            >
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className={cn("truncate", selected && "font-medium")}>{m.name}</span>
                 {m.reasoning && (
@@ -280,8 +311,11 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
                 )}
               </span>
               <span className="text-xs text-(--pk-soft)">{m.description}</span>
-            </div>
-            <span
+            </Toggle>
+            <Toggle
+              pressed={favorite}
+              onPressedChange={still}
+              aria-label={`Favourite ${m.name}`}
               data-pk={`heart-${m.id}`}
               className="my-auto mr-1 grid size-8 shrink-0 place-items-center rounded-lg transition-transform duration-150 ease-out data-[press]:scale-90"
             >
@@ -295,7 +329,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
                   favorite ? "scale-100 fill-current text-(--pk-accent)" : "scale-90 text-(--pk-soft)"
                 )}
               />
-            </span>
+            </Toggle>
           </div>
         )
       })}
@@ -358,20 +392,19 @@ function Row({
   pk: string
   icon: IconSvgElement
   name: string
+  /** A tool: a toggle, pressed while it is on. Without it, an action. */
   selected?: boolean
   roomy: boolean
 }) {
-  return (
-    <span
-      data-pk={pk}
-      className={cn(
-        "flex w-full items-center gap-3 rounded-xl text-(--pk-soft)",
-        onSolid,
-        "data-[hover]:text-(--pk-ink)",
-        roomy ? "px-3 py-2.5" : "px-2.5 py-2",
-        selected && "bg-(--pk-accent)/10 text-(--pk-accent) data-[hover]:bg-(--pk-accent)/14"
-      )}
-    >
+  const className = cn(
+    "flex w-full items-center gap-3 rounded-xl text-left text-(--pk-soft)",
+    onSolid,
+    "data-[hover]:text-(--pk-ink)",
+    roomy ? "px-3 py-2.5" : "px-2.5 py-2",
+    selected && "bg-(--pk-accent)/10 text-(--pk-accent) data-[hover]:bg-(--pk-accent)/14"
+  )
+  const content = (
+    <>
       {/* A chosen tool's glyph is the accent, hovered or not. */}
       <HugeiconsIcon
         strokeWidth={2}
@@ -382,7 +415,16 @@ function Row({
       {selected && (
         <HugeiconsIcon strokeWidth={2.5} icon={Tick02Icon} className="size-4 shrink-0 text-(--pk-accent)" />
       )}
-    </span>
+    </>
+  )
+  return selected === undefined ? (
+    <Button data-pk={pk} className={className}>
+      {content}
+    </Button>
+  ) : (
+    <Toggle data-pk={pk} pressed={selected} onPressedChange={still} className={className}>
+      {content}
+    </Toggle>
   )
 }
 
@@ -417,21 +459,21 @@ export function UploadLayer() {
         <div className="flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">Add files</span>
-            <span
+            <Button
               data-pk="upload-close"
               aria-label="Close"
               className={cn("grid size-8 place-items-center rounded-lg text-(--pk-soft)", onSolid, "data-[hover]:text-(--pk-ink)")}
             >
               <HugeiconsIcon strokeWidth={2.5} icon={Cancel01Icon} className="size-4" />
-            </span>
+            </Button>
           </div>
-          <div
+          <Button
             data-pk="upload-zone"
             className="flex h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-(--pk-line-strong) text-(--pk-soft) transition-[background-color,border-color,color] duration-200 ease-out data-[hover]:border-(--pk-soft) data-[hover]:bg-(--pk-fill) data-[hover]:text-(--pk-ink)"
           >
             <HugeiconsIcon icon={UploadSquare01Icon} strokeWidth={1.5} className="size-8" />
             <span className="text-sm font-medium">Click to upload</span>
-          </div>
+          </Button>
         </div>
       </PopupPanel>
     </div>
@@ -444,20 +486,24 @@ function RingCard({ ui, mobile }: { ui: Ui; mobile: boolean }) {
   const k = (n: number) => `${Math.round(n / 1000)}K`
   return (
     <PopupPanel id="ring" className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-48"}>
-      <div className="flex flex-col gap-2 p-3.5 font-mono">
-        <div className="flex items-center justify-between gap-3 text-xs">
+      {/* The context as a Meter: its role and value are the words below. */}
+      <Meter
+        value={used}
+        max={CONTEXT_MAX}
+        aria-label="Context used"
+        aria-valuetext={`${k(used)} of ${k(CONTEXT_MAX)} tokens`}
+        className="flex flex-col gap-2 p-3.5 font-mono"
+      >
+        <div aria-hidden className="flex items-center justify-between gap-3 text-xs">
           <span>{(share * 100).toFixed(1)}%</span>
           <span className="text-(--pk-soft)">
             {k(used)} / {k(CONTEXT_MAX)}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-(--pk-fill-strong)">
-          <div
-            className="h-full rounded-full bg-(--pk-accent) transition-[width] duration-500 ease-out"
-            style={{ width: `${(share * 100).toFixed(1)}%` }}
-          />
-        </div>
-      </div>
+        <MeterTrack className="h-1 overflow-hidden rounded-full bg-(--pk-fill-strong)">
+          <MeterIndicator className="h-full rounded-full bg-(--pk-accent) transition-[width] duration-500 ease-out" />
+        </MeterTrack>
+      </Meter>
     </PopupPanel>
   )
 }
@@ -500,9 +546,15 @@ export function Composer({
             and characters arrive where they will live, so nothing reflows. */}
         <div
           data-pk="input"
-          aria-hidden
+          role="textbox"
+          aria-readonly
+          aria-label="Message"
           className="min-h-18 w-full overflow-hidden px-4 pt-4 pb-2 text-[15px] leading-relaxed wrap-break-word whitespace-pre-wrap"
         >
+          {/* What is typed, for a screen reader. The characters below are
+              drawn for the eye: the whole prompt reserves its place. */}
+          <span className="sr-only">{text.slice(0, ui.typed)}</span>
+          <span aria-hidden>
           {ready ? (
             Array.from(text).map((char, i) => (
               <span key={i} className={i < ui.typed ? undefined : "text-transparent"}>
@@ -528,15 +580,22 @@ export function Composer({
               Ask anything
             </span>
           )}
+          </span>
         </div>
 
         <div className="flex items-center gap-1 px-2 pb-3 sm:px-3">
-          <span data-pk="plus" aria-label="Add files and tools" className={cn(iconButton, "w-8.5 max-sm:w-8")}>
+          <Button
+            data-pk="plus"
+            aria-label="Add files and tools"
+            aria-expanded={ui.open.plus}
+            className={cn(iconButton, "w-8.5 max-sm:w-8")}
+          >
             <HugeiconsIcon strokeWidth={2.5} icon={PlusSignIcon} className="size-4.5" />
-          </span>
+          </Button>
           {chosen && (
             <span
               key={chosen.id}
+              role="img"
               aria-label={chosen.name}
               className="pk-chip inline-grid size-8.5 shrink-0 place-items-center rounded-lg bg-(--pk-accent)/12 text-(--pk-accent) max-sm:size-8"
             >
@@ -544,8 +603,10 @@ export function Composer({
             </span>
           )}
 
-          <span
+          <Button
             data-pk="model-trigger"
+            aria-label={`Model: ${model.name}, ${effort.name} effort`}
+            aria-expanded={ui.open.model}
             className={cn(
               "ml-auto flex h-8.5 min-w-0 items-center gap-2 rounded-lg px-2.5 text-sm max-sm:h-8 max-sm:gap-1 max-sm:px-1.5",
               onSolid,
@@ -556,9 +617,14 @@ export function Composer({
             <span className="min-w-0 truncate">{shortName(model)}</span>
             <span className="shrink-0 text-(--pk-soft) max-sm:hidden">{effort.name}</span>
             <HugeiconsIcon strokeWidth={2.5} icon={ArrowUp01Icon} className="size-3 shrink-0 opacity-50 max-lg:hidden" />
-          </span>
+          </Button>
 
-          <span data-pk="ring" aria-label="Context window usage" className={cn(iconButton, "w-8")}>
+          <Button
+            data-pk="ring"
+            aria-label="Context window usage"
+            aria-expanded={ui.open.ring}
+            className={cn(iconButton, "w-8")}
+          >
             <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
               <circle cx={12} cy={12} r={r} fill="none" stroke="currentColor" strokeWidth={2} opacity={0.25} />
               <circle
@@ -576,10 +642,12 @@ export function Composer({
                 style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1)" }}
               />
             </svg>
-          </span>
-          <span
+          </Button>
+          <Button
             data-pk="send"
             aria-label="Send"
+            aria-busy={ui.busy}
+            disabled={!ready}
             className={cn(
               "grid size-9 shrink-0 place-items-center rounded-full bg-(--pk-accent) text-white transition-[opacity,transform] duration-150 ease-out data-[press]:scale-[0.94]",
               !ready && !ui.busy && "opacity-45"
@@ -590,7 +658,7 @@ export function Composer({
               icon={ui.busy ? LoaderIcon : ArrowUp02Icon}
               className={ui.busy ? "size-4.5 animate-spin" : "size-4"}
             />
-          </span>
+          </Button>
         </div>
       </div>
     </div>

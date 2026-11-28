@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { Geist } from "next/font/google"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { PauseIcon, PlayIcon } from "@hugeicons/core-free-icons"
+import { Button } from "@ui-sdk/react/button"
 
 import { GlassStage, type GlassMaterial } from "@/skill/glass/glass"
 
@@ -101,11 +102,30 @@ const usePhone = () =>
     () => false
   )
 
+// The page's theme, read from <html>: the film switches it, the navbar's
+// toggle shows it.
+const useDark = () =>
+  useSyncExternalStore(
+    (on) => {
+      const watch = new MutationObserver(on)
+      watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+      return () => watch.disconnect()
+    },
+    () => document.documentElement.classList.contains("dark"),
+    () => false
+  )
+
+/** What the film shows, for a screen reader: the stage's description. */
+const DESCRIPTION =
+  "A cursor opens the model picker, chooses Claude Fable 5.2, marks it as a favourite, sets high effort and fast speed, turns on Web Search and types a question about Q3 churn by plan. It sends it and switches the theme while the model thinks. The answer shows the reasoning, a task with three steps, a chart script that fails with a stack trace, and a reply with the churn for each plan. The film ends by opening the reasoning again."
+
 export function PickerDemo() {
   const mobile = usePhone()
   const script = useMemo(() => buildScript(mobile), [mobile])
   const [ui, setUi] = useState<Ui>(start)
   const [caret, setCaret] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const dark = useDark()
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
@@ -301,29 +321,45 @@ export function PickerDemo() {
       }
     }
 
+    // The clock. It stops for two reasons: the reader paused it, or the tab
+    // is hidden. Either way it resumes where it stood, never skipping on.
     let raf = 0
     let origin = performance.now()
-    let pausedAt: number | null = null
+    let stoppedAt: number | null = null
+    let reader = false
+    let hidden = document.hidden
     const tick = (now: number) => {
       draw(((now - origin) / 1000) % script.length)
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-
-    const pause = (paused: boolean) => {
-      root.dataset.paused = String(paused)
-      if (paused) {
-        pausedAt = performance.now()
+    const run = () => {
+      const stop = reader || hidden
+      if (stop && stoppedAt === null) {
+        stoppedAt = performance.now()
         cancelAnimationFrame(raf)
-      } else if (pausedAt !== null) {
-        origin += performance.now() - pausedAt
-        pausedAt = null
+      } else if (!stop && stoppedAt !== null) {
+        origin += performance.now() - stoppedAt
+        stoppedAt = null
         raf = requestAnimationFrame(tick)
       }
     }
+    if (hidden) stoppedAt = origin
+    else raf = requestAnimationFrame(tick)
+    const onVisibility = () => {
+      hidden = document.hidden
+      run()
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+
+    const pause = (next: boolean) => {
+      reader = next
+      root.dataset.paused = String(next)
+      setPaused(next)
+      run()
+    }
     // The button, by delegation: this effect owns the clock.
     const onClick = (event: MouseEvent) => {
-      if ((event.target as HTMLElement).closest("[data-action=toggle]")) pause(pausedAt === null)
+      if ((event.target as HTMLElement).closest("[data-action=toggle]")) pause(!reader)
     }
     root.addEventListener("click", onClick)
 
@@ -333,7 +369,7 @@ export function PickerDemo() {
         // On the focused button, Space is its own click.
         if ((event.target as HTMLElement).closest?.("[data-action=toggle]")) return
         event.preventDefault()
-        pause(pausedAt === null)
+        pause(!reader)
       } else if (event.key === "r" || event.key === "R") {
         pause(false)
         origin = performance.now()
@@ -353,7 +389,9 @@ export function PickerDemo() {
       cancelAnimationFrame(raf)
       window.removeEventListener("keydown", onKey)
       root.removeEventListener("click", onClick)
+      document.removeEventListener("visibilitychange", onVisibility)
       delete root.dataset.paused
+      setPaused(false)
       flipped = false
       theme(false)
       resize.disconnect()
@@ -366,6 +404,13 @@ export function PickerDemo() {
   return (
     <div
       ref={rootRef}
+      // The film is one labelled group. Its window is inert (the film owns
+      // every control in it), so the description says what plays, and the
+      // pause button is the one control a reader reaches.
+      role="group"
+      aria-roledescription="demo"
+      aria-label="Model picker demo"
+      aria-describedby="picker-description"
       className={cn(
         "picker group/film fixed inset-0 overflow-hidden bg-[oklch(0.62_0.12_250)] bg-cover bg-center select-none",
         "data-[fallback=true]:bg-[url(/glass/sky-3712.webp)]"
@@ -387,6 +432,10 @@ export function PickerDemo() {
 .picker[data-paused=true] [data-film] *{animation-play-state:paused!important}`}
       </style>
 
+      <p id="picker-description" className="sr-only">
+        {DESCRIPTION}
+      </p>
+
       {/* The sky, full bleed. The glass frame is drawn on it. */}
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
 
@@ -406,6 +455,7 @@ export function PickerDemo() {
             {/* The chat window, the glass frame around it. */}
             <div
               ref={windowRef}
+              inert
               className={cn(
                 geist.className,
                 "relative flex flex-col overflow-visible rounded-[24px] bg-(--pk-surface) text-(--pk-ink) shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]",
@@ -416,7 +466,7 @@ export function PickerDemo() {
                     "h-[min(40rem,calc(100dvh-10rem))] [.still_&]:h-[min(40rem,calc(100dvh-6rem))]"
               )}
             >
-              <Navbar ui={ui} />
+              <Navbar ui={ui} dark={dark} />
               {/* The thread: empty until the message is sent. The film moves
                 its content, the edges fade it out under the navbar and
                 above the composer. */}
@@ -449,25 +499,26 @@ export function PickerDemo() {
             <p className="truncate text-sm font-medium [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
               Model picker custom video
             </p>
-            <button
-              type="button"
+            <Button
               data-action="toggle"
-              aria-label="Pause or play"
-              className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-on-art-inverse shadow-[0_2px_8px_rgb(0_0_0/0.2)] ring-1 ring-on-art/10 transition-[scale] duration-150 ease-out active:scale-[0.94] motion-reduce:hidden"
+              aria-label={paused ? "Play demo" : "Pause demo"}
+              className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-on-art-inverse shadow-[0_2px_8px_rgb(0_0_0/0.2)] ring-1 ring-on-art/10 transition-[scale] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-on-art active:scale-[0.94] motion-reduce:hidden"
             >
               {/* Pause while it plays, play while it is paused: they trade
                 places with a short scale and fade. */}
               <HugeiconsIcon
+                aria-hidden
                 icon={PauseIcon}
                 strokeWidth={2}
                 className="absolute size-4 transition-[opacity,scale] duration-200 ease-out group-data-[paused=true]/film:scale-50 group-data-[paused=true]/film:opacity-0"
               />
               <HugeiconsIcon
+                aria-hidden
                 icon={PlayIcon}
                 strokeWidth={2}
                 className="absolute size-4 scale-50 opacity-0 transition-[opacity,scale] duration-200 ease-out group-data-[paused=true]/film:scale-100 group-data-[paused=true]/film:opacity-100"
               />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
