@@ -39,6 +39,19 @@ export const metadata: Metadata = pageMetadata({
   ],
 })
 
+// Demos that are not skills: built on a skill's code, shown in the same
+// list, live in their frame instead of a poster.
+const DEMOS = [
+  {
+    slug: "model-picker",
+    label: "demo",
+    title: "Minimal model picker",
+    builds:
+      "A chat composer's model picker, with effort and speed, a plus menu and an upload sheet. Every popup over the photo is liquid glass, drawn by the liquid-glass-web renderer. Played as a film.",
+    href: "/demo/model-picker/",
+  },
+]
+
 const H2 = "font-heading text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.08] font-medium tracking-tighter text-balance"
 
 const INSTALL_STEPS = [
@@ -103,6 +116,45 @@ export default function HomePage() {
                       {skill.title}
                     </h3>
                     <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{skill.builds}</p>
+                  </div>
+                  <span className="flex items-center gap-2 text-[14px] font-semibold">
+                    See it live
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      strokeWidth={2.5}
+                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+          {DEMOS.map((demo) => (
+            <li key={demo.slug}>
+              <Link
+                href={demo.href}
+                className="group grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
+              >
+                <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
+                  {/* The demo itself, playing: touches pass through to the
+                      link. Lazy, so it starts only when scrolled to. */}
+                  <iframe
+                    src={`${demo.href}?embed`}
+                    title={demo.title}
+                    loading="lazy"
+                    tabIndex={-1}
+                    className="pointer-events-none absolute inset-0 size-full border-0"
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-10 p-6 sm:p-8">
+                  <div>
+                    <p className="font-mono text-[12px] text-ink-soft">
+                      {demo.slug} · {demo.label}
+                    </p>
+                    <h3 className="mt-4 font-heading text-[26px] leading-[1.1] font-medium tracking-tighter text-balance sm:text-[30px]">
+                      {demo.title}
+                    </h3>
+                    <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{demo.builds}</p>
                   </div>
                   <span className="flex items-center gap-2 text-[14px] font-semibold">
                     See it live

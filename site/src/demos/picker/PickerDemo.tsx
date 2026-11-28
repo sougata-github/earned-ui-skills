@@ -315,7 +315,8 @@ export function PickerDemo() {
 @keyframes pk-chip{from{opacity:0;transform:scale(0.9)}}`}
       </style>
 
-      <h1 className="font-heading text-[clamp(1.75rem,4vw,2.75rem)] leading-none font-semibold tracking-[-0.035em]">
+      {/* In a frame on the home page (?embed) the card carries the title. */}
+      <h1 className="font-heading text-[clamp(1.75rem,4vw,2.75rem)] leading-none font-semibold tracking-[-0.035em] in-[.embed]:hidden">
         Minimal model picker
       </h1>
 
@@ -324,8 +325,8 @@ export function PickerDemo() {
         className={cn(
           "rounded-[30px] bg-ink/5 p-2 ring-1 ring-ink/6",
           mobile
-            ? "h-[min(46rem,calc(100dvh-7.5rem))] w-full max-w-md"
-            : "w-[min(70rem,100%,calc((100dvh-9.5rem)*1.6))]"
+            ? "h-[min(46rem,calc(100dvh-7.5rem))] w-full max-w-md in-[.embed]:h-[calc(100dvh-3rem)]"
+            : "w-[min(70rem,100%,calc((100dvh-9.5rem)*1.6))] in-[.embed]:w-[min(70rem,100%,calc((100dvh-3rem)*1.6))]"
         )}
       >
         <div
