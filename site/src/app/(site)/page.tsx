@@ -89,24 +89,29 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section className={`${SHELL} mt-24 grid gap-10 lg:grid-cols-2 lg:gap-16`}>
-        <div>
-          <h2 className={H2}>What is an agent skill?</h2>
-          <p className="mt-5 text-[16px] leading-relaxed text-ink-soft">
-            An agent skill is a folder of instructions that a coding agent loads when a task calls for
-            it. It has a SKILL.md with a name, a description of when to use it and a workflow, plus
-            reference notes and code to adapt. The agent reads only the short description until your
-            request matches, then loads the rest.
-          </p>
-        </div>
-        <div>
-          <h2 className={H2}>How is a skill different from a library?</h2>
-          <p className="mt-5 text-[16px] leading-relaxed text-ink-soft">
-            A library gives you a fixed set of components. A skill gives your agent the workflow to
-            build its own, in your stack, with your content. That is why every skill here starts with
-            a lab: a page where you judge the result by eye and send the values back, so the agent
-            never tunes a look blind.
-          </p>
+      {/* Two answers side by side. On one grid (subgrid rows), so the
+          headings end on the same line and the answers start on the same
+          line, however the headings wrap. A hairline above, one between. */}
+      <section className={`${SHELL} mt-24`}>
+        <div className="grid gap-12 border-t border-ink/10 pt-12 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-x-0 lg:gap-y-5 lg:pt-16">
+          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:pr-16">
+            <h2 className={`${H2} lg:self-end`}>What is an agent skill?</h2>
+            <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-soft">
+              An agent skill is a folder of instructions that a coding agent loads when a task calls
+              for it. It has a SKILL.md with a name, a description of when to use it and a workflow,
+              plus reference notes and code to adapt. The agent reads only the short description until
+              your request matches, then loads the rest.
+            </p>
+          </article>
+          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:border-l lg:border-ink/10 lg:pl-16">
+            <h2 className={`${H2} lg:self-end`}>How is a skill different from a library?</h2>
+            <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-soft">
+              A library gives you a fixed set of components. A skill gives your agent the workflow to
+              build its own, in your stack, with your content. That is why every skill here starts
+              with a lab: a page where you judge the result by eye and send the values back, so the
+              agent never tunes a look blind.
+            </p>
+          </article>
         </div>
       </section>
 
