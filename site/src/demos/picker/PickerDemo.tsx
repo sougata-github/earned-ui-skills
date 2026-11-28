@@ -51,6 +51,10 @@ const MATERIAL: GlassMaterial = {
   blend: 0,
 }
 
+// The pointer's outline, traced from cursor.png: its centre line, in that
+// icon's 512 units.
+const ARROW = "M113 13L111.5 411L208 333L276 495L342.7 467.4L275.5 307.5L401 306Z"
+
 /** The glass frame's width around the window, CSS px. */
 const BEZEL = 10
 
@@ -359,18 +363,28 @@ export function PickerDemo() {
           />
         ) : (
           <>
-            {/* The arrow after macOS's own: a head of about 45 degrees and a
-                short tail with rounded ends. Its tip sits on the point. */}
+            {/* The arrow, traced from the human's cursor.png (an outline
+                icon, 512 units): the same shape, filled black with a white
+                outline. The body's own round stroke keeps the icon's soft
+                corners, the wider white stroke under it is the outline.
+                Drawn 24px tall; its tip sits on the point. */}
             <svg
               ref={arrowRef}
-              viewBox="0 0 20 24"
-              className="absolute -top-0.5 -left-0.5 h-6 w-5 origin-[2px_2px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
+              viewBox="66 -32.5 380.5 573.5"
+              className="absolute top-[-1.26px] left-[-1.97px] h-6 w-[15.9px] origin-[1.97px_1.26px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
             >
               <path
-                d="M2 2V18.4L5.9 14.7L8.2 19.8Q8.7 20.9 9.8 20.4L11.3 19.7Q12.4 19.2 11.9 18.1L9.7 13.4H14.3Z"
-                fill="black"
+                d={ARROW}
+                fill="white"
                 stroke="white"
-                strokeWidth="1.4"
+                strokeWidth="91"
+                strokeLinejoin="round"
+              />
+              <path
+                d={ARROW}
+                fill="black"
+                stroke="black"
+                strokeWidth="31"
                 strokeLinejoin="round"
               />
             </svg>
