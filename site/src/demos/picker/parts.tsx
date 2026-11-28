@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import {
-  AiBrainIcon,
+  Brain03Icon,
   ArrowUp01Icon,
   ArrowUp02Icon,
   AttachmentIcon,
@@ -136,7 +136,10 @@ function PopupPanel({
     <div
       data-popup={id}
       className={cn(
-        "pointer-events-none invisible absolute z-10 rounded-2xl bg-(--pk-surface) text-(--pk-ink) opacity-0 shadow-[0_10px_34px_-8px_rgb(0_0_0/0.28)] ring-1 ring-(--pk-line) will-change-[transform,opacity]",
+        "pointer-events-none invisible absolute z-10 bg-(--pk-surface) text-(--pk-ink) opacity-0 shadow-[0_10px_34px_-8px_rgb(0_0_0/0.28)] ring-1 ring-(--pk-line) will-change-[transform,opacity]",
+        // The model menu has the composer's corners. Its inside inherits
+        // them, so the rail's fill meets the outline in the corner.
+        id === "model" ? "rounded-[22px]" : "rounded-2xl",
         className
       )}
     >
@@ -307,7 +310,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className={cn("truncate", selected && "font-medium")}>{m.name}</span>
                 {m.reasoning && (
-                  <HugeiconsIcon strokeWidth={2} icon={AiBrainIcon} className="size-3 shrink-0 text-(--pk-soft)" />
+                  <HugeiconsIcon strokeWidth={2} icon={Brain03Icon} className="size-3 shrink-0 text-(--pk-soft)" />
                 )}
               </span>
               <span className="text-xs text-(--pk-soft)">{m.description}</span>
@@ -364,7 +367,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
       id="model"
       className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-[400px] max-w-full"}
     >
-      <div className="flex flex-col overflow-hidden rounded-[22px]">
+      <div className="flex flex-col overflow-hidden rounded-[inherit]">
         {mobile ? (
           <>
             {rail}
