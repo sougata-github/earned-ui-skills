@@ -35,14 +35,15 @@ import { Navbar, Thread } from "./thread"
 // transform on the GPU, written straight to the DOM each frame.
 //
 // A phone does not play the film: a cursor cannot be followed on a screen
-// that small. It holds one frame, the finished conversation, laid out once
-// from the sent message, with no hand, no pause and nothing that scrolls
-// (Scratchit's landing demo does the same below md). The button under the
-// window pauses and plays (Space too), R starts again, D switches the theme
-// site-wide. The film holds while the tab is hidden or the stage is off
-// screen. Reduced motion shows one still: the picker open with every choice
-// made. `?still` (the home page's card) shows a poster instead: the choices
-// on the trigger, nothing open, no hand, no bar.
+// that small, or on a tablet. Below 1024px it holds one frame, the finished
+// conversation, laid out once from the sent message, with no hand, no pause
+// and nothing that scrolls (Scratchit's landing demo does the same below
+// md). The button under the window pauses and plays (Space too), R starts
+// again, D switches the theme site-wide. The film holds while the tab is
+// hidden or the stage is off screen. Reduced motion shows one still: the
+// picker open with every choice made. `?still` (the home page's card) shows
+// a poster instead: the choices on the trigger, nothing open, no hand, no
+// bar.
 
 const geist = Geist({ subsets: ["latin"], display: "swap" })
 
@@ -80,8 +81,9 @@ const ORIGIN: Record<Popup, string | null> = {
 
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ")
 
-// The site's own breakpoint for a phone.
-const PHONE = "(max-width: 767px)"
+// Below this the film does not play and the stage holds the conversation:
+// the window, its popups and the cursor need a laptop's width to read.
+const PHONE = "(max-width: 1023px)"
 const usePhone = () =>
   useSyncExternalStore(
     (on) => {

@@ -160,12 +160,15 @@ as transforms. Motion details, with every number: `references/motion.md`.
 and the optional take over (a paused film handing its components to the
 reader).
 
-### 7. The phone
+### 7. The phone, and anything narrow
 
 A phone does not play the film. A cursor travelling over a screen that
 small cannot be followed, menus cover what they change, and a scroll that
-moves on its own fights the reader's thumb. Below the breakpoint, pass
-`hold` to `useFilm`: the stage draws that one frame and never plays. No
+moves on its own fights the reader's thumb. Set the breakpoint by the
+stage, not by the site: below the width where the window, its popups and
+the cursor read at their real size (1024px for a chat window with a 400px
+menu), pass `hold` to `useFilm`. The stage draws that one frame, redraws it
+when the window resizes, and never plays. No
 cursor, no pause button, no theme switch, nothing that scrolls. The frame
 is the outcome (the finished conversation, the card in Done), drawn at the
 product's own sizes, never scaled, and laid out once from the top. The

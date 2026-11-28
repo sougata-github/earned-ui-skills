@@ -64,8 +64,13 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
       // Let React mount the frame's state, then draw it settled.
       const at = frame ?? (poster ? pose : (hold ?? still))
       const ids = [50, 300, 700, 1300].map((ms) => window.setTimeout(() => scene.draw(at), ms))
+      // A held frame is drawn again whenever the stage changes size, or
+      // whatever it measured (a frame around the window) is left behind.
+      const resized = new ResizeObserver(() => scene.draw(at))
+      resized.observe(node)
       return () => {
         ids.forEach((id) => window.clearTimeout(id))
+        resized.disconnect()
         scene.dispose?.()
       }
     }
