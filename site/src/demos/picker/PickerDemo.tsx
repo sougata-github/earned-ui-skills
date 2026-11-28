@@ -314,7 +314,7 @@ export function PickerDemo() {
             "w-full transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
             // The exit is quicker than the entrance.
             "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
-            mobile ? "h-full" : "max-w-[56rem]"
+            mobile ? "h-full" : "max-w-[40rem]"
           )}
         >
           {/* The chat window, the glass frame around it. */}

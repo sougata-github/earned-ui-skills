@@ -8,7 +8,6 @@ import {
   ArrowUp02Icon,
   AttachmentIcon,
   Cancel01Icon,
-  DashboardSpeed02Icon,
   FlashIcon,
   Globe02Icon,
   HeartIcon,
@@ -16,13 +15,16 @@ import {
   PlugSocketIcon,
   PlusSignIcon,
   Rocket01Icon,
+  SparklesIcon,
   Tick02Icon,
   UploadSquare01Icon,
 } from "@hugeicons/core-free-icons"
 
 import { MODELS, PROVIDERS } from "./catalog"
 import { ProviderIcon } from "./provider-icons"
-import type { Effort, Popup, Speed, Tab, Tool, Ui } from "./script"
+import { PROMPT, type Effort, type Popup, type Speed, type Tab, type Tool, type Ui } from "./script"
+
+const PROMPT_LENGTH = PROMPT.length
 
 // The pieces of the model picker film: a chat app's composer and its popups,
 // solid surfaces inside a chat window that sits in a liquid glass frame on
@@ -44,7 +46,7 @@ const EFFORTS: { id: Effort; name: string; tab: string; note: string }[] = [
 ]
 
 export const SPEEDS: { id: Speed; name: string; note: string; icon: IconSvgElement }[] = [
-  { id: "standard", name: "Standard", note: "Balanced", icon: DashboardSpeed02Icon },
+  { id: "standard", name: "Standard", note: "Balanced", icon: SparklesIcon },
   { id: "fast", name: "Fast", note: "Quicker replies", icon: FlashIcon },
   { id: "ultra", name: "Ultra", note: "Fastest replies", icon: Rocket01Icon },
 ]
@@ -53,6 +55,13 @@ const TOOLS: { id: Tool; name: string; icon: IconSvgElement }[] = [
   { id: "web-search", name: "Web Search", icon: Globe02Icon },
   { id: "image", name: "Create Image", icon: Image01Icon },
 ]
+
+// The context window: the prompt fills it as it is typed, to about 40K,
+// and the sent message keeps it there.
+const CONTEXT_MAX = 412_000
+const CONTEXT_FULL = 40_000
+const contextOf = (ui: Ui) =>
+  ui.submitting ? CONTEXT_FULL : Math.round((CONTEXT_FULL * ui.typed) / PROMPT_LENGTH)
 
 // The trigger drops the family word the provider's mark already says.
 const FAMILY: Record<string, string> = {
@@ -420,16 +429,24 @@ export function UploadLayer() {
   )
 }
 
-function RingCard({ mobile }: { mobile: boolean }) {
+function RingCard({ ui, mobile }: { ui: Ui; mobile: boolean }) {
+  const used = contextOf(ui)
+  const share = used / CONTEXT_MAX
+  const k = (n: number) => `${Math.round(n / 1000)}K`
   return (
     <PopupPanel id="ring" className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-48"}>
       <div className="flex flex-col gap-2 p-3.5 font-mono">
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span>1.2%</span>
-          <span className="text-(--pk-soft)">5K / 412K</span>
+          <span>{(share * 100).toFixed(1)}%</span>
+          <span className="text-(--pk-soft)">
+            {k(used)} / {k(CONTEXT_MAX)}
+          </span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-(--pk-fill-strong)">
-          <div className="h-full w-[1.2%] min-w-1 rounded-full bg-(--pk-accent)" />
+          <div
+            className="h-full rounded-full bg-(--pk-accent) transition-[width] duration-500 ease-out"
+            style={{ width: `${(share * 100).toFixed(1)}%` }}
+          />
         </div>
       </div>
     </PopupPanel>
@@ -451,10 +468,9 @@ export function Composer({
 }) {
   const model = byId.get(ui.model)!
   const effort = EFFORTS.find((e) => e.id === ui.effort)!
-  const speed = SPEEDS.find((s) => s.id === ui.speed)!
   const chosen = TOOLS.find((t) => t.id === ui.tool)
   const ready = ui.typed > 0
-  const share = ready || ui.submitting ? 5_000 / 412_000 : 0
+  const share = contextOf(ui) / CONTEXT_MAX
   const r = 10
   const c = 2 * Math.PI * r
 
@@ -468,7 +484,7 @@ export function Composer({
       {/* The popups open above the composer. */}
       <ModelMenu ui={ui} mobile={mobile} />
       <PlusMenu ui={ui} mobile={mobile} />
-      <RingCard mobile={mobile} />
+      <RingCard ui={ui} mobile={mobile} />
 
       <div className="relative rounded-[22px] border border-(--pk-line) bg-(--pk-surface) text-(--pk-ink) shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         {/* The typing surface: the whole prompt reserves its final layout
@@ -530,10 +546,6 @@ export function Composer({
             <ProviderIcon provider={model.provider} className="size-4 shrink-0" />
             <span className="min-w-0 truncate">{shortName(model)}</span>
             <span className="shrink-0 text-(--pk-soft) max-sm:hidden">{effort.name}</span>
-            {/* A speed other than Standard rides on the trigger as its glyph. */}
-            {ui.speed !== "standard" && (
-              <HugeiconsIcon icon={speed.icon} strokeWidth={2} className="size-3.5 shrink-0 text-(--pk-accent)" />
-            )}
             <HugeiconsIcon strokeWidth={2.5} icon={ArrowUp01Icon} className="size-3 shrink-0 opacity-50 max-lg:hidden" />
           </span>
 
@@ -550,7 +562,7 @@ export function Composer({
                 opacity={0.7}
                 strokeLinecap="round"
                 strokeDasharray={`${c.toFixed(2)} ${c.toFixed(2)}`}
-                strokeDashoffset={(c * (1 - Math.max(share, ready ? 0.04 : 0))).toFixed(2)}
+                strokeDashoffset={(c * (1 - share)).toFixed(2)}
                 transform="rotate(-90 12 12)"
                 style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1)" }}
               />

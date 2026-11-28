@@ -107,57 +107,53 @@ export function buildScript(mobile: boolean) {
   steps.push({ at: t, dur: 0, kind: "set", act: (ui) => (ui.shown = true) })
   wait(1.4)
 
-  // 1. A model.
+  // 1. The picker, opened once: a provider, a favourite, an effort and a
+  //    speed, then the model itself, whose pick closes the menu.
   go("model-trigger", toggle("model", true), 0.55)
   go("rail-anthropic", (ui) => (ui.tab = "anthropic"))
+  go("heart-claude-fable-5-2", (ui) => ui.favorites.push("claude-fable-5-2"), 0.45)
+  go("effort-high", (ui) => (ui.effort = "high"), 0.45)
+  go("speed-fast", (ui) => (ui.speed = "fast"), 0.5)
+  // The still for reduced motion: the menu open, every choice made.
+  const still = t
   go(
     "model-claude-fable-5-2",
     both((ui) => (ui.model = "claude-fable-5-2"), toggle("model", false)),
     0.6
   )
-  // 2. Back in: a favourite, an effort, a speed.
-  go("model-trigger", toggle("model", true), 0.55)
-  go("heart-claude-fable-5-2", (ui) => ui.favorites.push("claude-fable-5-2"), 0.45)
-  go("effort-high", (ui) => (ui.effort = "high"), 0.45)
-  go("speed-fast", (ui) => (ui.speed = "fast"), 0.55)
-  // The still for reduced motion: the menu open, every choice made.
-  const still = t
-  go("model-trigger", toggle("model", false), 0.45)
-  // The poster: the picker's choices on the trigger, nothing open.
+  // The poster: the choices on the trigger, nothing open.
   const pose = t
 
-  // 3. A tool, after a look at adding files.
-  go("plus", toggle("plus", true), 0.45)
+  // 2. The plus. A desktop menu stays open after a tool, so one visit
+  //    picks Web Search, then opens Add files (which closes the menu). A
+  //    phone's sheet closes on every pick, so it is opened for each.
+  if (mobile) {
+    go("plus", toggle("plus", true), 0.45)
+    go("tool-web-search", both((ui) => (ui.tool = "web-search"), toggle("plus", false)), 0.5)
+    go("plus", toggle("plus", true), 0.45)
+  } else {
+    go("plus", toggle("plus", true), 0.45)
+    go("tool-web-search", (ui) => (ui.tool = "web-search"), 0.45)
+  }
   go("add-files", both(toggle("plus", false), toggle("upload", true)), 0.6)
   move({ pk: "upload-zone" })
-  wait(0.9)
+  wait(0.8)
   go("upload-close", toggle("upload", false), 0.45)
-  go("plus", toggle("plus", true), 0.45)
-  go(
-    "tool-web-search",
-    both(
-      (ui) => (ui.tool = "web-search"),
-      // A phone's sheet closes on the pick; the desktop menu stays open.
-      mobile ? toggle("plus", false) : () => {}
-    ),
-    0.5
-  )
-  if (!mobile) go("plus", toggle("plus", false), 0.35)
 
-  // 4. Typing, the context it fills, and send.
+  // 3. Typing, a look at the context it fills, and send.
   go("input", (ui) => (ui.focused = true), 0.2)
   steps.push({ at: t, dur: KEYS[KEYS.length - 1], kind: "type" })
   t += KEYS[KEYS.length - 1] + 0.45
   if (mobile) {
-    go("ring", toggle("ring", true), 1.4)
-    go("ring", toggle("ring", false), 0.3)
+    go("ring", toggle("ring", true), 1.3)
   } else {
     move({ pk: "ring" })
     steps.push({ at: t, dur: 0, kind: "set", act: toggle("ring", true) })
-    wait(1.5)
+    wait(1.4)
   }
-  move({ pk: "send" }, 0.55)
-  if (!mobile) steps.push({ at: t - 0.55, dur: 0, kind: "set", act: toggle("ring", false) })
+  // Leaving the ring for send closes its card.
+  steps.push({ at: t, dur: 0, kind: "set", act: toggle("ring", false) })
+  move({ pk: "send" }, 0.5)
   click(
     (ui) => {
       ui.submitting = true
