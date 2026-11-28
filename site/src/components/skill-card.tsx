@@ -16,8 +16,9 @@ import type { Skill } from "@/lib/skills"
 // A skill on the home page: a white card, its live sample on a muted panel
 // at the top, then the skill's name, its slug, two facts and See Live. The
 // sample is one real component from the skill's demo, never a screenshot.
-// The whole card is the link (a stretched link on See Live), and nothing
-// interactive sits inside it.
+// The whole card is the link: See Live's link stretches a layer over the
+// card, above everything in it, and the samples take no pointer events.
+// Nothing interactive sits inside it.
 
 /** A fact with its icon. `nudge`: an optical offset for a glyph whose weight
  *  sits off its box's centre (a cursor's is up and to the left). */
@@ -64,12 +65,12 @@ export function SkillCard({ skill }: { skill: Skill }) {
   if (!card) return null
   const { Sample } = card
   return (
-    <article className="relative flex h-full flex-col rounded-[34px] bg-tile-inner p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.14)] ring-1 ring-ink/5">
+    <article className="relative flex h-full flex-col rounded-[34px] bg-tile-inner p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.14)] ring-1 ring-ink/5 transition-shadow duration-200 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-blue has-[a:hover]:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_18px_40px_-14px_rgb(0_0_0/0.2)]">
       <div
         className={
           card.sky
-            ? "relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px]"
-            : "relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px] bg-tile"
+            ? "pointer-events-none relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px]"
+            : "pointer-events-none relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px] bg-tile"
         }
       >
         <Sample />
@@ -92,7 +93,7 @@ export function SkillCard({ skill }: { skill: Skill }) {
         <Link
           href={skill.href}
           aria-label={`See Live: ${skill.slug}`}
-          className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out after:absolute after:inset-0 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
+          className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out outline-none after:absolute after:inset-0 after:z-20 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
         >
           See Live
           <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2.5} className="size-4.5" />
