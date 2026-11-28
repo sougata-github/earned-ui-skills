@@ -1,0 +1,595 @@
+"use client"
+
+import type { ReactNode } from "react"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import {
+  AiBrainIcon,
+  ArrowUp01Icon,
+  ArrowUp02Icon,
+  AttachmentIcon,
+  Cancel01Icon,
+  DashboardSpeed02Icon,
+  FlashIcon,
+  Globe02Icon,
+  HeartIcon,
+  Image01Icon,
+  PlugSocketIcon,
+  PlusSignIcon,
+  Rocket01Icon,
+  Tick02Icon,
+  UploadSquare01Icon,
+} from "@hugeicons/core-free-icons"
+
+import { MODELS, PROVIDERS } from "./catalog"
+import { ProviderIcon } from "./provider-icons"
+import type { Effort, Popup, Speed, Tab, Tool, Ui } from "./script"
+
+// The pieces of the model picker film. The composer is a solid surface at
+// the foot of the photo; every popup over the photo is liquid glass, drawn
+// by the skill's renderer under the HTML here. A popup is two layers: the
+// panel (`data-glass-panel`), never transformed, which the glass measures
+// for its final shape, and its content (`data-glass-content`), which the
+// film fades and lifts in as the glass grows out of its trigger.
+//
+// Everything the cursor visits carries `data-pk`. The film sets
+// `data-hover` and `data-press` on it, so hover and press read as a hand's.
+
+const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ")
+
+const byId = new Map(MODELS.map((m) => [m.id, m]))
+
+const EFFORTS: { id: Effort; name: string; tab: string; note: string }[] = [
+  { id: "instant", name: "Instant", tab: "Instant", note: "No thinking" },
+  { id: "low", name: "Low", tab: "Low", note: "Thinks briefly" },
+  { id: "medium", name: "Medium", tab: "Med", note: "Thinks it over" },
+  { id: "high", name: "High", tab: "High", note: "Thinks deeply" },
+]
+
+export const SPEEDS: { id: Speed; name: string; note: string; icon: IconSvgElement }[] = [
+  { id: "standard", name: "Standard", note: "Balanced", icon: DashboardSpeed02Icon },
+  { id: "fast", name: "Fast", note: "Quicker replies", icon: FlashIcon },
+  { id: "ultra", name: "Ultra", note: "Fastest replies", icon: Rocket01Icon },
+]
+
+const TOOLS: { id: Tool; name: string; icon: IconSvgElement }[] = [
+  { id: "web-search", name: "Web Search", icon: Globe02Icon },
+  { id: "image", name: "Create Image", icon: Image01Icon },
+]
+
+// The trigger drops the family word the provider's mark already says.
+const FAMILY: Record<string, string> = {
+  openai: "GPT-",
+  anthropic: "Claude ",
+  google: "Gemini ",
+  meta: "Muse ",
+  mistral: "Mistral ",
+  alibaba: "Qwen ",
+  deepseek: "DeepSeek ",
+}
+const shortName = (m: (typeof MODELS)[number]) => {
+  const prefix = FAMILY[m.provider]
+  return prefix && m.name.startsWith(prefix) ? m.name.slice(prefix.length) : m.name
+}
+
+const LoaderIcon: IconSvgElement = [
+  [
+    "path",
+    {
+      d: "M21 12a9 9 0 1 1-6.219-8.56",
+      stroke: "currentColor",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      strokeWidth: "2",
+      key: "0",
+    },
+  ],
+]
+
+// A hand's look: a fill on hover, a press. On glass the fills are light.
+const onGlass =
+  "transition-[background-color,color,transform] duration-150 ease-out data-[hover]:bg-white/12 data-[press]:scale-[0.97]"
+const onSolid =
+  "transition-[background-color,color,transform] duration-150 ease-out data-[hover]:bg-(--pk-fill) data-[press]:scale-[0.97]"
+
+// ─── Glass popups ───────────────────────────────────────────────────────────
+
+/** A glass popup: the panel the glass measures, the content the film lifts
+ *  in. Hidden until the film opens it. */
+function GlassPopup({
+  id,
+  className,
+  children,
+}: {
+  id: Popup
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <div
+      data-glass-panel={id}
+      className={cn(
+        "pointer-events-none absolute z-10 rounded-[22px] text-white",
+        // Without WebGL2 the glass cannot be drawn: a solid surface instead,
+        // never a backdrop blur standing in for it.
+        "group-data-[fallback=true]/film:bg-[oklch(0.24_0.01_250/0.86)]",
+        className
+      )}
+    >
+      <div
+        data-glass-content={id}
+        className="opacity-0 will-change-[transform,opacity,filter]"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Segments<T extends string>({
+  items,
+  active,
+  wide,
+  label,
+  prefix,
+}: {
+  items: { id: T; label: string; icon?: IconSvgElement }[]
+  active: T
+  wide: boolean
+  label: string
+  prefix: string
+}) {
+  const index = Math.max(0, items.findIndex((i) => i.id === active))
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn(
+        "relative inline-grid auto-cols-fr grid-flow-col rounded-2xl bg-white/12 p-1",
+        wide ? "h-10 w-full" : "h-8 shrink-0 [&_span[role=tab]]:px-2 [&_span[role=tab]]:text-xs"
+      )}
+    >
+      {/* One thumb, gliding on the house curve. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-white/28 shadow-[0_1px_2px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-transform"
+        style={{
+          width: `calc((100% - 0.5rem) / ${items.length})`,
+          transform: `translate3d(${index * 100}%, 0, 0)`,
+        }}
+      />
+      {items.map((item) => (
+        <span
+          key={item.id}
+          role="tab"
+          aria-selected={item.id === active}
+          data-pk={`${prefix}-${item.id}`}
+          className={cn(
+            "relative z-10 flex min-w-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-medium text-white/65 transition-[color,transform] duration-150 ease-out data-[hover]:text-white data-[press]:scale-[0.97]",
+            item.id === active && "text-white"
+          )}
+        >
+          {item.icon && (
+            <HugeiconsIcon
+              icon={item.icon}
+              strokeWidth={2}
+              className={wide ? "size-4 shrink-0" : "size-3.5 shrink-0"}
+            />
+          )}
+          <span className="truncate">{item.label}</span>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function Band({
+  title,
+  note,
+  wide,
+  children,
+}: {
+  title: string
+  note: string
+  wide: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 border-t border-white/14",
+        wide ? "flex-col gap-3 px-4 pt-3 pb-4" : "items-center justify-between gap-3 px-3.5 py-2.5"
+      )}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm font-medium">{title}</span>
+        <span className={cn("text-xs text-white/65", !wide && "truncate")}>{note}</span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
+  const favorites = new Set(ui.favorites)
+  const listed =
+    ui.tab === "favorites"
+      ? ui.favorites.map((id) => byId.get(id)!).filter(Boolean)
+      : MODELS.filter((m) => m.provider === ui.tab)
+  const effort = EFFORTS.find((e) => e.id === ui.effort)!
+  const speed = SPEEDS.find((s) => s.id === ui.speed)!
+  const tabs: Tab[] = ["favorites", ...PROVIDERS.map((p) => p.id)]
+
+  const rail = (
+    <div
+      className={cn(
+        "shrink-0 [scrollbar-width:none] bg-white/6",
+        mobile
+          ? "w-full overflow-x-auto border-b border-white/14"
+          : "flex w-14 flex-col items-center overflow-y-auto border-r border-white/14 py-2"
+      )}
+    >
+      <div className={mobile ? "flex w-max gap-2 px-2 py-2" : "flex flex-col items-center gap-2"}>
+        {tabs.map((tab) => (
+          <span
+            key={tab}
+            data-pk={`rail-${tab}`}
+            aria-label={tab}
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-xl text-white/70",
+              onGlass,
+              "data-[hover]:text-white",
+              ui.tab === tab && "bg-white/18 text-white"
+            )}
+          >
+            {tab === "favorites" ? (
+              <HugeiconsIcon
+                strokeWidth={2.5}
+                icon={HeartIcon}
+                className={cn("size-4", ui.tab === "favorites" && "fill-current text-(--pk-accent)")}
+              />
+            ) : (
+              <ProviderIcon provider={tab} className="size-4" />
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+
+  const list = (
+    <div
+      className={cn(
+        "flex min-w-0 flex-1 [scrollbar-width:none] flex-col gap-0.5 overflow-y-auto p-1.5",
+        mobile && "max-h-56"
+      )}
+    >
+      {listed.map((m) => {
+        const selected = m.id === ui.model
+        const favorite = favorites.has(m.id)
+        return (
+          <div
+            key={m.id}
+            data-pk={`model-${m.id}`}
+            className={cn("flex min-w-0 items-stretch rounded-xl text-sm", onGlass, selected && "bg-white/16")}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-2">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className={cn("truncate", selected && "font-medium")}>{m.name}</span>
+                {m.reasoning && (
+                  <HugeiconsIcon strokeWidth={2} icon={AiBrainIcon} className="size-3 shrink-0 text-white/65" />
+                )}
+              </span>
+              <span className="text-xs text-white/65">{m.description}</span>
+            </div>
+            <span
+              data-pk={`heart-${m.id}`}
+              className="my-auto mr-1 grid size-8 shrink-0 place-items-center rounded-lg transition-transform duration-150 ease-out data-[press]:scale-90"
+            >
+              {/* The heart fills with a small pop: it settles from a touch
+                  past its size, on a short spring. */}
+              <HugeiconsIcon
+                strokeWidth={2.5}
+                icon={HeartIcon}
+                className={cn(
+                  "size-4 transition-[color,transform] duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+                  favorite ? "scale-100 fill-current text-(--pk-accent)" : "scale-90 text-white/60"
+                )}
+              />
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+
+  const bands = (
+    <>
+      <Band title="Effort" note={effort.note} wide={mobile}>
+        <Segments
+          label="Effort"
+          prefix="effort"
+          wide={mobile}
+          active={ui.effort}
+          items={EFFORTS.map((e) => ({ id: e.id, label: mobile ? e.name : e.tab }))}
+        />
+      </Band>
+      <Band title="Speed" note={speed.note} wide={mobile}>
+        <Segments
+          label="Speed"
+          prefix="speed"
+          wide={mobile}
+          active={ui.speed}
+          items={SPEEDS.map((s) => ({ id: s.id, label: s.name, icon: s.icon }))}
+        />
+      </Band>
+    </>
+  )
+
+  return (
+    <GlassPopup
+      id="model"
+      className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-[400px] max-w-full"}
+    >
+      <div className="flex flex-col overflow-hidden rounded-[22px]">
+        {mobile ? (
+          <>
+            {rail}
+            {list}
+          </>
+        ) : (
+          <div className="flex h-[272px] min-h-0 flex-row">
+            {rail}
+            {list}
+          </div>
+        )}
+        {bands}
+      </div>
+    </GlassPopup>
+  )
+}
+
+function Row({
+  pk,
+  icon,
+  name,
+  selected,
+  roomy,
+}: {
+  pk: string
+  icon: IconSvgElement
+  name: string
+  selected?: boolean
+  roomy: boolean
+}) {
+  return (
+    <span
+      data-pk={pk}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl text-white/75",
+        onGlass,
+        "data-[hover]:text-white",
+        roomy ? "px-3 py-2.5" : "px-2.5 py-2",
+        selected && "bg-white/16 text-white"
+      )}
+    >
+      <HugeiconsIcon strokeWidth={2} icon={icon} className="size-4.5 shrink-0" />
+      <span className={cn("min-w-0 flex-1 text-sm text-white", selected && "font-medium")}>{name}</span>
+      {selected && (
+        <HugeiconsIcon strokeWidth={2.5} icon={Tick02Icon} className="size-4 shrink-0 text-(--pk-accent)" />
+      )}
+    </span>
+  )
+}
+
+function PlusMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
+  return (
+    <GlassPopup id="plus" className={mobile ? "inset-x-0 bottom-full mb-2" : "bottom-full left-0 mb-2.5 w-60"}>
+      <div className={cn("flex flex-col", mobile ? "gap-1 p-2" : "gap-0.5 p-1.5")}>
+        <Row pk="add-files" icon={AttachmentIcon} name="Upload or add files" roomy={mobile} />
+        {TOOLS.map((tool) => (
+          <Row
+            key={tool.id}
+            pk={`tool-${tool.id}`}
+            icon={tool.icon}
+            name={tool.name}
+            selected={ui.tool === tool.id}
+            roomy={mobile}
+          />
+        ))}
+        <Row pk="integrations" icon={PlugSocketIcon} name="Integrations" roomy={mobile} />
+      </div>
+    </GlassPopup>
+  )
+}
+
+/** A minimal Add files sheet: the glyph and the words. Centred over the
+ *  photo on a desktop, above the composer on a phone. */
+export function UploadSheet({ mobile }: { mobile: boolean }) {
+  return (
+    <GlassPopup
+      id="upload"
+      className={
+        mobile
+          ? "inset-x-0 bottom-full mb-2"
+          : "bottom-full left-1/2 mb-[max(2.5rem,8%)] w-[min(26rem,100%)] -translate-x-1/2"
+      }
+    >
+      <div className="flex flex-col gap-4 p-5">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Add files</span>
+          <span
+            data-pk="upload-close"
+            aria-label="Close"
+            className={cn("grid size-8 place-items-center rounded-lg text-white/75", onGlass, "data-[hover]:text-white")}
+          >
+            <HugeiconsIcon strokeWidth={2.5} icon={Cancel01Icon} className="size-4" />
+          </span>
+        </div>
+        <div
+          data-pk="upload-zone"
+          className="flex h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/35 text-white/75 transition-[background-color,border-color,color] duration-200 ease-out data-[hover]:border-white/60 data-[hover]:bg-white/10 data-[hover]:text-white"
+        >
+          <HugeiconsIcon icon={UploadSquare01Icon} strokeWidth={1.5} className="size-8" />
+          <span className="text-sm font-medium">Click to upload</span>
+        </div>
+      </div>
+    </GlassPopup>
+  )
+}
+
+function RingCard({ mobile }: { mobile: boolean }) {
+  return (
+    <GlassPopup id="ring" className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-48"}>
+      <div className="flex flex-col gap-2 p-3.5 font-mono">
+        <div className="flex items-center justify-between gap-3 text-xs">
+          <span>1.2%</span>
+          <span className="text-white/65">5K / 412K</span>
+        </div>
+        <div className="h-1 overflow-hidden rounded-full bg-white/16">
+          <div className="h-full w-[1.2%] min-w-1 rounded-full bg-(--pk-accent)" />
+        </div>
+      </div>
+    </GlassPopup>
+  )
+}
+
+// ─── The composer ───────────────────────────────────────────────────────────
+
+export function Composer({
+  ui,
+  mobile,
+  caret,
+  text,
+}: {
+  ui: Ui
+  mobile: boolean
+  caret: boolean
+  text: string
+}) {
+  const model = byId.get(ui.model)!
+  const effort = EFFORTS.find((e) => e.id === ui.effort)!
+  const speed = SPEEDS.find((s) => s.id === ui.speed)!
+  const chosen = TOOLS.find((t) => t.id === ui.tool)
+  const ready = ui.typed > 0
+  const share = ready || ui.submitting ? 5_000 / 412_000 : 0
+  const r = 10
+  const c = 2 * Math.PI * r
+
+  const iconButton = cn(
+    "grid h-8.5 shrink-0 place-items-center rounded-lg text-(--pk-soft) data-[hover]:text-(--pk-ink) max-sm:h-8",
+    onSolid
+  )
+
+  return (
+    <div className="relative w-full">
+      {/* The popups sit above the composer, over the photo. */}
+      <ModelMenu ui={ui} mobile={mobile} />
+      <PlusMenu ui={ui} mobile={mobile} />
+      <RingCard mobile={mobile} />
+      <UploadSheet mobile={mobile} />
+
+      <div className="relative rounded-[22px] border border-(--pk-line) bg-(--pk-surface) text-(--pk-ink) shadow-[0_8px_30px_rgb(0_0_0/0.18)]">
+        {/* The typing surface: the whole prompt reserves its final layout
+            and characters arrive where they will live, so nothing reflows. */}
+        <div
+          data-pk="input"
+          aria-hidden
+          className="min-h-18 w-full overflow-hidden px-4 pt-4 pb-2 text-[15px] leading-relaxed wrap-break-word whitespace-pre-wrap"
+        >
+          {ready ? (
+            Array.from(text).map((char, i) => (
+              <span key={i} className={i < ui.typed ? undefined : "text-transparent"}>
+                {char}
+                {i === ui.typed - 1 && (
+                  <span
+                    className={cn(
+                      "ml-px inline-block h-[1.1em] w-[1.5px] translate-y-[0.15em] bg-(--pk-accent)",
+                      !caret && "opacity-0"
+                    )}
+                  />
+                )}
+              </span>
+            ))
+          ) : (
+            <span className="text-(--pk-soft)">
+              <span
+                className={cn(
+                  "mr-px inline-block h-[1.1em] w-[1.5px] translate-y-[0.15em] bg-(--pk-accent)",
+                  !caret && "opacity-0"
+                )}
+              />
+              Ask anything
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1 px-2 pb-3 sm:px-3">
+          <span data-pk="plus" aria-label="Add files and tools" className={cn(iconButton, "w-8.5 max-sm:w-8")}>
+            <HugeiconsIcon strokeWidth={2.5} icon={PlusSignIcon} className="size-4.5" />
+          </span>
+          {chosen && (
+            <span
+              key={chosen.id}
+              aria-label={chosen.name}
+              className="pk-chip inline-grid size-8.5 shrink-0 place-items-center rounded-lg bg-(--pk-accent)/12 text-(--pk-accent) max-sm:size-8"
+            >
+              <HugeiconsIcon strokeWidth={2} icon={chosen.icon} className="size-4.5" />
+            </span>
+          )}
+
+          <span
+            data-pk="model-trigger"
+            className={cn(
+              "ml-auto flex h-8.5 min-w-0 items-center gap-2 rounded-lg px-2.5 text-sm max-sm:h-8 max-sm:gap-1 max-sm:px-1.5",
+              onSolid,
+              ui.open.model && "bg-(--pk-fill)"
+            )}
+          >
+            <ProviderIcon provider={model.provider} className="size-4 shrink-0" />
+            <span className="min-w-0 truncate">{shortName(model)}</span>
+            <span className="shrink-0 text-(--pk-soft) max-sm:hidden">{effort.name}</span>
+            {/* A speed other than Standard rides on the trigger as its glyph. */}
+            {ui.speed !== "standard" && (
+              <HugeiconsIcon icon={speed.icon} strokeWidth={2} className="size-3.5 shrink-0 text-(--pk-accent)" />
+            )}
+            <HugeiconsIcon strokeWidth={2.5} icon={ArrowUp01Icon} className="size-3 shrink-0 opacity-50 max-lg:hidden" />
+          </span>
+
+          <span data-pk="ring" aria-label="Context window usage" className={cn(iconButton, "w-8")}>
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+              <circle cx={12} cy={12} r={r} fill="none" stroke="currentColor" strokeWidth={2} opacity={0.25} />
+              <circle
+                cx={12}
+                cy={12}
+                r={r}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                opacity={0.7}
+                strokeLinecap="round"
+                strokeDasharray={`${c.toFixed(2)} ${c.toFixed(2)}`}
+                strokeDashoffset={(c * (1 - Math.max(share, ready ? 0.04 : 0))).toFixed(2)}
+                transform="rotate(-90 12 12)"
+                style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1)" }}
+              />
+            </svg>
+          </span>
+          <span
+            data-pk="send"
+            aria-label="Send"
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-full bg-(--pk-accent) text-white transition-[opacity,transform] duration-150 ease-out data-[press]:scale-[0.94]",
+              !ready && !ui.submitting && "opacity-45"
+            )}
+          >
+            <HugeiconsIcon
+              strokeWidth={2.5}
+              icon={ui.submitting ? LoaderIcon : ArrowUp02Icon}
+              className={ui.submitting ? "size-4.5 animate-spin" : "size-4"}
+            />
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
