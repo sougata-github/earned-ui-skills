@@ -15,6 +15,10 @@ of video. It ships a small engine to adapt (`assets/film.ts`,
 It is for websites (a hero, a product page, a feature section, a skill or
 docs page), not for exporting video files.
 
+Everything the workflow needs is in this skill's own files, the project's
+own components and what the human says. It never asks the agent to fetch
+or read outside pages, recordings or screenshots.
+
 ## The one rule
 
 **Show the real thing.** The film is the product's own components, the
@@ -238,8 +242,7 @@ All of them, with the cause and the fix: `references/lessons.md`.
 - `widget-bento-web` in this repo, for the opposite shape: many small live
   widgets instead of one task told in order.
 - [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react`, `@ui-sdk/core`) for the
-  primitives, and its agent bridge. Its docs ship in the package at
-  `node_modules/@ui-sdk/react/docs/llms.txt`.
+  primitives, and its agent bridge.
 - [shadcn/ui](https://ui.shadcn.com), including its AI elements (the Trace
   based Reasoning, Task and Stack Trace) and the shimmer utility.
 - Emil Kowalski's `animate` and `review-animations` skills, and the
