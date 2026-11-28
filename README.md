@@ -48,7 +48,7 @@ Or copy a folder from `skills/` into your agent's skills directory.
 Ask your agent for glass ("a liquid glass player widget over this image")
 and the skill takes it through:
 
-1. What sits behind the glass, and two references to judge against
+1. What sits behind the glass, and two references from you to judge against
 2. The architecture (WebGL over owned media by default)
 3. A tuning lab: your real background and a live control for every
    property of the glass

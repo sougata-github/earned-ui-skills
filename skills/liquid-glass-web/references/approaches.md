@@ -27,6 +27,9 @@ tuning by eye, Apple's rules, and the lessons.
 
 ## Further reading
 
+For the human. The workflow does not need them, and an agent does not fetch
+them.
+
 - [Liquid Glass Studio](https://github.com/iyinchao/liquid-glass-studio): a
   WebGL2 studio app with SDF shapes, refraction, dispersion and glare. A
   technique reference.

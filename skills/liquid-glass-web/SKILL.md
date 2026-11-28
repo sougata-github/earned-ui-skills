@@ -10,6 +10,10 @@ Liquid Glass to look right in a browser: the order to work in, the optics,
 Apple's rules, a small reference renderer to adapt to the project, and the
 mistakes worth not repeating.
 
+Everything the workflow needs is in this skill's own files, the project's
+own files and what the human provides. It never asks the agent to fetch or
+read outside pages, images or screenshots.
+
 ## The one rule
 
 **Glass bends light. A blur scatters it.** `backdrop-filter: blur()` with a
@@ -39,7 +43,7 @@ Copy this checklist into the response and work through it in order:
 
 ```
 Liquid glass progress:
-- [ ] 1. Know what sits behind the glass, and get two references
+- [ ] 1. Know what sits behind the glass, and ask the human for two references
 - [ ] 2. Pick the architecture
 - [ ] 3. Build the tuning lab
 - [ ] 4. For each component: build it, show it in the lab, take tweaks or
@@ -48,18 +52,22 @@ Liquid glass progress:
 - [ ] 6. Verify against the checklist at the end
 ```
 
-### 1. What is behind the glass, and two references
+### 1. What is behind the glass, and two references from the human
 
-Glass has no look of its own. It is the image behind it, bent. Ask:
+Glass has no look of its own. It is the image behind it, bent. Ask the
+human:
 
 - **What does the glass sit on?** An image, a video, a canvas, or live page
   content. This decides the architecture.
 - **Two references.** One for the scene (the image or art the glass will sit
-  on), one for the target look (a screenshot of Apple's UI or a design the
-  human likes). Judge every step against both. Without them, tuning drifts.
+  on), one for the target look (a screenshot of Apple's UI or a design they
+  like). The human provides both, as files in the project or images in the
+  chat. Do not search for or fetch references yourself. Judge every step
+  against both. Without them, tuning drifts.
 
-If the human has no background yet, use a rich, detailed image for the lab
-(clouds, water, foliage). Refraction is invisible over a flat colour.
+If the human has no background yet, use a rich, detailed image from the
+project for the lab (clouds, water, foliage). Refraction is invisible over a
+flat colour.
 
 ### 2. Pick the architecture
 
