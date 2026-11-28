@@ -10,7 +10,7 @@ import {
   Sun01Icon,
 } from "@hugeicons/core-free-icons"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   Trace,
   TraceCollapsible,
@@ -71,9 +71,9 @@ export function Navbar({ ui }: { ui: Ui }) {
           className="absolute size-4.5 scale-50 rotate-90 opacity-0 transition-[opacity,scale,rotate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] dark:scale-100 dark:rotate-0 dark:opacity-100"
         />
       </span>
+      {/* The account: the accent blue, a gradient to the bottom right. */}
       <Avatar className="size-7">
-        <AvatarImage src="https://avatar.vercel.sh/jack" alt="" />
-        <AvatarFallback>J</AvatarFallback>
+        <AvatarFallback className="bg-(--pk-accent) bg-linear-to-br from-[oklch(0.78_0.13_225)] to-(--pk-accent)" />
       </Avatar>
     </div>
   )
