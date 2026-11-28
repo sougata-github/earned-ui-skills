@@ -52,7 +52,7 @@ const CARDS: Record<string, Card> = {
   "product-demo-web": {
     name: "Product demo",
     facts: [
-      { icon: Cursor02Icon, label: "Scripted cursor", nudge: "translate-x-px translate-y-[1.5px]" },
+      { icon: Cursor02Icon, label: "Scripted cursor", nudge: "translate-x-[2.5px] translate-y-[2.5px]" },
       { icon: UniversalAccessCircleIcon, label: "UI SDK" },
     ],
     Sample: ComposerSample,
