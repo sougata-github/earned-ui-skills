@@ -107,7 +107,8 @@ hero") and the skill takes it through:
 5. Accessible by design: a labelled group with a description, its window
    inert, one pause button, holds off screen and in a hidden tab, a still
    frame for reduced motion
-6. A phone script of its own, then a review frame by frame and a checklist
+6. A phone holds one frame, the outcome, instead of playing. Then a review
+   frame by frame and a checklist
 
 Inside: a small film engine (`film.ts`, no React, no DOM), a React stage
 (`stage.tsx`) with the clock, the cursor and the pause button on UI SDK, the

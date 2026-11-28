@@ -34,13 +34,15 @@ import { Navbar, Thread } from "./thread"
 // to 0.97, the hand travels in a slight arc. Everything moving is a
 // transform on the GPU, written straight to the DOM each frame.
 //
-// A phone gets a touch that shows only around each tap, and full-width
-// sheets above the composer. The button under the window pauses and plays
-// (Space too), R starts again, D switches the theme. The film holds while
-// the tab is hidden or the stage is off screen. Reduced motion shows one
-// still: the picker open with every choice made. `?still` (the home page's
-// card) shows a poster instead: the choices on the trigger, nothing open,
-// no hand, no bar.
+// A phone does not play the film: a cursor cannot be followed on a screen
+// that small. It holds one frame, the finished conversation, laid out once
+// from the sent message, with no hand, no pause and nothing that scrolls
+// (Scratchit's landing demo does the same below md). The button under the
+// window pauses and plays (Space too), R starts again, D switches the theme
+// site-wide. The film holds while the tab is hidden or the stage is off
+// screen. Reduced motion shows one still: the picker open with every choice
+// made. `?still` (the home page's card) shows a poster instead: the choices
+// on the trigger, nothing open, no hand, no bar.
 
 const geist = Geist({ subsets: ["latin"], display: "swap" })
 
@@ -104,13 +106,16 @@ const useDark = () =>
     () => false
   )
 
-/** What the film shows, for a screen reader: the stage's description. */
+/** What the stage shows, for a screen reader: its description. A phone
+ *  holds the finished conversation instead of playing the film. */
+const PHONE_DESCRIPTION =
+  "A chat where a question about Q3 churn by plan, sent to Claude Fable 5.2 with Web Search on, has been answered. The answer shows the reasoning, a task with three steps, a chart script that failed with a stack trace, and a reply with the churn for each plan."
 const DESCRIPTION =
   "A cursor opens the model picker, chooses Claude Fable 5.2, marks it as a favourite, sets high effort and fast speed, turns on Web Search and types a question about Q3 churn by plan. It sends it and switches the theme while the model thinks. The answer shows the reasoning, a task with three steps, a chart script that fails with a stack trace, and a reply with the churn for each plan. The film ends by opening the reasoning again."
 
 export function PickerDemo() {
   const mobile = usePhone()
-  const film = useMemo(() => buildScript(mobile), [mobile])
+  const film = useMemo(() => buildScript(), [])
   const [ui, setUi] = useState<Ui>(start)
   const [caret, setCaret] = useState(false)
   const dark = useDark()
@@ -191,7 +196,7 @@ export function PickerDemo() {
       let lastCaret = false
 
       const draw = (t: number) => {
-        const f = frameAt(t, film, start, locate, { touch: mobile })
+        const f = frameAt(t, film, start, locate)
         const key = JSON.stringify(f.state)
         if (key !== last) {
           last = key
@@ -203,11 +208,14 @@ export function PickerDemo() {
           lastCaret = caretOn
           setCaret(caretOn)
         }
-        if (f.state.flipped !== flipped) {
-          flipped = f.state.flipped
-          theme(true)
+        // A phone's held frame keeps the page's theme and the thread's top.
+        if (!mobile) {
+          if (f.state.flipped !== flipped) {
+            flipped = f.state.flipped
+            theme(true)
+          }
+          follow(t, f.state.focus)
         }
-        follow(t, f.state.focus)
         drawHand(hand, f)
         marks.mark("hover", mobile ? null : f.hover)
         marks.mark("press", f.pressed)
@@ -282,6 +290,7 @@ export function PickerDemo() {
     length: film.length,
     still: film.marks.still,
     pose: film.marks.pose,
+    hold: mobile ? film.marks.conversation : undefined,
     setup,
   })
 
@@ -317,7 +326,7 @@ export function PickerDemo() {
       </style>
 
       <p id="picker-description" className="sr-only">
-        {DESCRIPTION}
+        {mobile ? PHONE_DESCRIPTION : DESCRIPTION}
       </p>
 
       {/* The sky, full bleed. The glass frame is drawn on it. */}
@@ -383,19 +392,21 @@ export function PickerDemo() {
             <p className="truncate text-sm font-medium [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
               Model picker custom video
             </p>
-            <PauseButton
-              paused={paused}
-              onToggle={toggle}
-              className="cursor-pointer rounded-full bg-on-art-inverse shadow-[0_2px_8px_rgb(0_0_0/0.2)] ring-1 ring-on-art/10 transition-[scale] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-on-art active:scale-[0.94]"
-              pauseIcon={<HugeiconsIcon icon={PauseIcon} strokeWidth={2} className="size-4" />}
-              playIcon={<HugeiconsIcon icon={PlayIcon} strokeWidth={2} className="size-4" />}
-            />
+            {!mobile && (
+              <PauseButton
+                paused={paused}
+                onToggle={toggle}
+                className="cursor-pointer rounded-full bg-on-art-inverse shadow-[0_2px_8px_rgb(0_0_0/0.2)] ring-1 ring-on-art/10 transition-[scale] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-on-art active:scale-[0.94]"
+                pauseIcon={<HugeiconsIcon icon={PauseIcon} strokeWidth={2} className="size-4" />}
+                playIcon={<HugeiconsIcon icon={PlayIcon} strokeWidth={2} className="size-4" />}
+              />
+            )}
           </div>
         </div>
       </div>
 
       {/* The hand, above every popup. */}
-      <Hand refs={hand} touch={mobile} />
+      {!mobile && <Hand refs={hand} />}
     </div>
   )
 }

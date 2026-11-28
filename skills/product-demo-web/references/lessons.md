@@ -74,30 +74,39 @@ From the model picker film and from Scratchit's landing demo.
     joins the context, eased over 1.2 s once it finishes. Details that
     follow from the story make it believable.
 
+## The phone
+
+19. **The film on a phone was broken.** A fingertip tapping around a small
+    screen could not be followed, the sheets covered the thread they
+    changed, and the scroll moved under the reader's thumb. Fix (as
+    Scratchit's landing demo does below md): a phone holds one frame, the
+    outcome, laid out once at the product's sizes. No cursor, no pause,
+    nothing that plays or scrolls.
+
 ## Look
 
-19. **Glass popups over the film read as muddy.** Fix: solid popups in the
+20. **Glass popups over the film read as muddy.** Fix: solid popups in the
     app's own surface. Glass, if any, frames the stage.
-20. **A chosen tool's glyph went dark on hover.** The hover colour won over
+21. **A chosen tool's glyph went dark on hover.** The hover colour won over
     the selected colour. Fix: a selected state's colour on the glyph itself,
     so hover cannot take it.
-21. **The avatar failed to load.** A film depends on nothing from the
+22. **The avatar failed to load.** A film depends on nothing from the
     network. Fix: a drawn avatar (the accent, a gradient to the bottom
     right).
-22. **A reopened block's fade ended in a hard band.** Fix: an eased mask
+23. **A reopened block's fade ended in a hard band.** Fix: an eased mask
     with six stops, clear at the bottom.
-23. **A label read half bright, half muted.** Two weights in one short
+24. **A label read half bright, half muted.** Two weights in one short
     label read as one half disabled. Fix: one style.
-24. **The pause button was see-through over the sky.** Fix: solid, with a
+25. **The pause button was see-through over the sky.** Fix: solid, with a
     soft shadow, and it arrives and leaves with the stage.
 
 ## Accessibility
 
-25. **A keyboard user tabbed into controls that did nothing.** The film
+26. **A keyboard user tabbed into controls that did nothing.** The film
     owned them. Fix: the window is `inert`, the stage is a labelled group
     with a description, and the pause button is the one control.
-26. **The pause button was named "Pause or play".** Fix: its name is the
+27. **The pause button was named "Pause or play".** Fix: its name is the
     action it takes now.
-27. **Controls built from spans had no roles or states.** Fix: UI SDK
+28. **Controls built from spans had no roles or states.** Fix: UI SDK
     primitives, controlled by the film, styled as before. The look did not
     change and the page gained every role and state.

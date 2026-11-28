@@ -58,7 +58,7 @@ Product demo progress:
 - [ ] 4. Write the script
 - [ ] 5. Stage it: the clock, the cursor, the marks, the motion
 - [ ] 6. Make it accessible: the group, the description, inert, pause
-- [ ] 7. The phone: touch, sheets, its own script
+- [ ] 7. The phone: one held frame, no film
 - [ ] 8. Review frame by frame with the human
 - [ ] 9. Verify against the checklist at the end
 ```
@@ -71,9 +71,10 @@ never visit the same control twice for no reason. Then the payoff the task
 leads to (an answer streaming in, a card landing in Done). Ask the human
 which task proves the most, and keep it to 30 to 60 seconds.
 
-Name two frames before writing a line: **the still** (the peak, shown alone
-under reduced motion) and **the pose** (the poster: the choices visible,
-nothing open, no cursor). Write the copy as practical content for the task
+Name three frames before writing a line: **the still** (the peak, shown
+alone under reduced motion), **the pose** (the poster: the choices visible,
+nothing open, no cursor) and **the hold** (what a phone shows instead of the
+film: the story's outcome, laid out once). Write the copy as practical content for the task
 (a real looking question gets a real looking answer), as fixed sample data,
 never presented as the product's real metrics. Details:
 `references/script.md`.
@@ -161,10 +162,14 @@ reader).
 
 ### 7. The phone
 
-A phone gets its own script from the same story (`buildScript(mobile)`),
-not the desktop's squeezed. Menus become sheets that close on every pick,
-so the script opens them again. The cursor becomes a fingertip that shows
-only around each tap. The window fills the screen.
+A phone does not play the film. A cursor travelling over a screen that
+small cannot be followed, menus cover what they change, and a scroll that
+moves on its own fights the reader's thumb. Below the breakpoint, pass
+`hold` to `useFilm`: the stage draws that one frame and never plays. No
+cursor, no pause button, no theme switch, nothing that scrolls. The frame
+is the outcome (the finished conversation, the card in Done), drawn at the
+product's own sizes, never scaled, and laid out once from the top. The
+player can stay out of the phone's bundle entirely.
 
 ### 8. Review, frame by frame
 
@@ -186,7 +191,7 @@ is reported, open the frame or record it before guessing at a fix.
 - [ ] No jitter: the cursor above everything, moving parts are transforms
 - [ ] No layout shift while typing or streaming
 - [ ] The scroll glides, follows a stream, and never moves without a reason
-- [ ] Both themes, at desktop and phone sizes
+- [ ] Both themes, at desktop size, and the phone's held frame in both
 - [ ] The stage: a labelled group with a description, its window inert
 - [ ] The pause button is reachable by keyboard and names its action
 - [ ] It holds in a hidden tab and off screen, resumes where it stood
@@ -214,10 +219,12 @@ All of them, with the cause and the fix: `references/lessons.md`.
    glitch. Move only as far as needed.
 7. A sequence that visits a control twice, or opens a menu for one pick,
    reads as a robot. Act like a person.
-8. A film that goes on after its peak loses people. End on the strongest
+8. A film on a phone is broken: the cursor cannot be followed and sheets
+   cover the story. Hold one frame there.
+9. A film that goes on after its peak loses people. End on the strongest
    frame, then fade.
-9. An image from the network fails in a film. Draw it.
-10. Guessing at a motion bug costs rounds. Observe it first.
+10. An image from the network fails in a film. Draw it.
+11. Guessing at a motion bug costs rounds. Observe it first.
 
 ## Related skills and sources
 
@@ -238,7 +245,7 @@ All of them, with the cause and the fix: `references/lessons.md`.
   read any frame, key times for typing, the ease, the spring, `openness`
   for popups, `glide` and `nearest` for the scroll. No React, no DOM.
 - `assets/stage.tsx`: `useFilm` (the clock, its holds, reduced motion, the
-  poster, `?at=`), `measure`, `marker`, `Hand` and `drawHand`,
+  poster, a phone's held frame, `?at=`), `measure`, `marker`, `Hand` and `drawHand`,
   `PauseButton` on UI SDK. React 19, `@ui-sdk/react` and `@ui-sdk/core`,
   styled with Tailwind classes (swap them for the project's own).
 - `references/script.md`: the story, the order, the timings, the copy.

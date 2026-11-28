@@ -96,7 +96,7 @@ const toggle = (popup: Popup, open: boolean): Act => (ui, at) => {
 }
 const both = (...acts: Act[]): Act => (ui, at) => acts.forEach((a) => a(ui, at))
 
-export function buildScript(mobile: boolean) {
+export function buildScript() {
   return script<Ui>((film: Writer<Ui>) => {
     const { wait, move, click, go, cue, run } = film
 
@@ -118,17 +118,10 @@ export function buildScript(mobile: boolean) {
     // The poster: the choices on the trigger, nothing open.
     film.mark("pose")
 
-    // 2. The plus. A desktop menu stays open after a tool, so one visit
-    //    picks Web Search, then opens Add files (which closes the menu). A
-    //    phone's sheet closes on every pick, so it is opened for each.
-    if (mobile) {
-      go("plus", toggle("plus", true), 0.45)
-      go("tool-web-search", both((ui) => (ui.tool = "web-search"), toggle("plus", false)), 0.5)
-      go("plus", toggle("plus", true), 0.45)
-    } else {
-      go("plus", toggle("plus", true), 0.45)
-      go("tool-web-search", (ui) => (ui.tool = "web-search"), 0.45)
-    }
+    // 2. The plus. The menu stays open after a tool, so one visit picks
+    //    Web Search, then opens Add files (which closes the menu).
+    go("plus", toggle("plus", true), 0.45)
+    go("tool-web-search", (ui) => (ui.tool = "web-search"), 0.45)
     go("add-files", both(toggle("plus", false), toggle("upload", true)), 0.6)
     move({ pk: "upload-zone" })
     wait(0.8)
@@ -138,13 +131,9 @@ export function buildScript(mobile: boolean) {
     move({ pk: "input" }, 0.7, "text")
     click((ui) => (ui.focused = true), 0.2)
     film.type(PROMPT, (ui, count) => (ui.typed = count))
-    if (mobile) {
-      go("ring", toggle("ring", true), 1.3)
-    } else {
-      move({ pk: "ring" })
-      cue(film.now(), toggle("ring", true))
-      wait(1.4)
-    }
+    move({ pk: "ring" })
+    cue(film.now(), toggle("ring", true))
+    wait(1.4)
     // Leaving the ring for send closes its card.
     cue(film.now(), toggle("ring", false))
     move({ pk: "send" }, 0.5)
@@ -209,6 +198,8 @@ export function buildScript(mobile: boolean) {
     //    if it is out of view), a beat to read it, closes it, and the film
     //    fades out.
     film.at(replyAt + replyFor + 1.5)
+    // A phone holds this frame: the whole conversation, nothing open.
+    film.mark("conversation")
     cue(film.now(), (ui) => (ui.focus = "think"))
     wait(0.3)
     go("think", (ui) => (ui.thinkOpen = true), 2.2)

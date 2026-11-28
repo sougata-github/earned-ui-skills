@@ -11,8 +11,8 @@ that feels like a person, and does it stop at its best moment.
 - **A person's order.** Open a menu once and make every choice in it
   (model, favourite, effort, speed) before closing it. Close by clicking
   outside, as people do. Never visit a control twice unless a real person
-  would (a phone sheet that closes on every pick is opened again, a desktop
-  menu that stays open is not).
+  would (a menu that closes on every pick is opened again, a menu that stays
+  open is not).
 - **A payoff.** The task leads somewhere visible: an answer streaming in,
   a card landing in a column, a chart redrawing. The payoff is usually the
   peak.
@@ -21,16 +21,19 @@ that feels like a person, and does it stop at its best moment.
 - **The end.** Once the payoff has landed, one look back at most (open the
   reasoning, hold it, close it), then fade. Do not keep exploring.
 
-## Two named frames
+## Three named frames
 
 - `still`: the peak, settled. Shown alone under reduced motion, so it must
   explain the product without any motion (the menu open with every choice
   made, say).
 - `pose`: the poster for a thumbnail. The choices visible on the control,
   nothing open, no cursor.
+- `conversation` (or whatever the outcome is called): the hold for a phone.
+  The task done and everything closed, so the outcome reads from the top
+  without scrolling: the sent message, the collapsed steps, the reply.
 
-`f.mark("still")` and `f.mark("pose")` in the script. Both are drawn by the
-stage on demand.
+`f.mark("still")`, `f.mark("pose")` and a mark for the hold, in the script.
+All are drawn by the stage on demand.
 
 ## The copy
 

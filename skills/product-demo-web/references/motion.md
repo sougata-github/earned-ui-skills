@@ -39,16 +39,15 @@ one exception, owned by its primitive).
   lights up as the cursor arrives, like a real one.
 - **Presence.** The cursor fades in over 0.45 s after the frame arrives and
   out before the end.
-- **Touch.** On a phone the cursor is a fingertip: a 40 px translucent
-  disc that shows only for 0.18 s before a tap and 0.42 s after, and jumps
-  between taps (fingers do not glide over glass).
+- **No cursor on a phone.** A phone holds one frame and never plays (see
+  SKILL.md, the phone), so it has no cursor at all. A fingertip that taps
+  around a small screen was tried and could not be followed.
 
 ## Popups
 
 - **Out of their control.** A menu scales from 0.9 with its transform
-  origin at the centre of the control that opened it, rising 6 px. A phone
-  sheet scales from 0.98 and rises 14 px. A dialog scales from 0.95 from
-  its centre.
+  origin at the centre of the control that opened it, rising 6 px. A dialog
+  scales from 0.95 from its centre.
 - **Springs, no overshoot.** Open on a critically damped spring of about
   420 ms, close on 220 ms. Closing quicker than opening reads as
   responsive. `openness(open, elapsed)` in `film.ts`.

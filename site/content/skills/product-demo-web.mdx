@@ -71,7 +71,7 @@ faq:
       - Yes. product-demo-web works with shadcn/ui and Tailwind. shadcn components can sit on UI SDK's primitives, and the demo on this page uses shadcn's AI elements (Reasoning, Task and Stack Trace) and its shimmer utility on top of UI SDK.
   - question: Does the demo work on phones?
     answer:
-      - Yes. A phone gets its own script from the same story. Menus become sheets, the cursor becomes a fingertip that shows only around each tap, and the window fills the screen.
+      - Yes, as one still frame. A cursor moving over a small screen cannot be followed, so on a phone the demo does not play. It shows the outcome of the task, such as the finished conversation, at the product's own sizes, with nothing that moves or scrolls.
   - question: Which agents can use product-demo-web?
     answer:
       - product-demo-web works with Claude Code, Codex, Cursor and the other agents the skills CLI supports. Install it with npx skills add sougata-github/earned-ui-skills --skill product-demo-web.
@@ -121,7 +121,7 @@ The same rule runs through the rest. Typed text reserves its layout so the line 
 - **A stage** for React: the clock and its holds, reduced motion and poster frames, hover and press marks, a traced cursor, and a pause button on UI SDK.
 - **The mapping from parts to primitives**, and the stage's semantics, with the WCAG criteria each one answers.
 - **Every motion number** that was tuned by eye, from the cursor's arc to the fade at the end of a block.
-- **Twenty seven lessons**: what looked wrong on screen, why, and what fixed it.
+- **Twenty eight lessons**: what looked wrong on screen, why, and what fixed it.
 
 ## When is this not the right tool?
 

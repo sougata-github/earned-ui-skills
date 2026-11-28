@@ -99,6 +99,9 @@ reader's pause stays until they play it again.
 **Reduced motion.** Never play. Draw the still frame, hide the pause
 button, keep the description.
 
+**A phone.** Never play either: one held frame, the outcome. The
+description says what that frame shows, not what the film would have done.
+
 **Verify.** Run Lighthouse's accessibility audit and axe on the page with
 the film. Aim for a score of 100 and no violations, and say which was run.
 Then read the page with a screen reader once: the group, its description,

@@ -165,8 +165,6 @@ export type Frame<S> = {
   look: Look
   /** 0 to 1: the cursor fades in as the film starts and out as it ends. */
   presence: number
-  /** Touch screens: 1 around a tap, else 0 (a finger, not a pointer). */
-  touch: number
   /** Seconds since the last key, for a caret that holds while typing. */
   sinceKey: number
 }
@@ -181,15 +179,14 @@ export function frameAt<S>(
   film: Script<S>,
   start: () => S,
   locate: (to: Target) => Point,
-  options: { touch?: boolean; enter?: number } = {}
+  options: { enter?: number } = {}
 ): Frame<S> {
-  const { touch: isTouch = false, enter = 1.2 } = options
+  const { enter = 1.2 } = options
   const state = start()
   let cursor = locate({ x: 0.86, y: 0.6 })
   let pressed: string | null = null
   let hover: string | null = null
   let look: Look = "arrow"
-  let touch = 0
   let lastKey = -Infinity
 
   for (const step of film.steps) {
@@ -201,7 +198,7 @@ export function frameAt<S>(
       const e = ease(k)
       // A hand travels in a slight arc, never a ruler line.
       const arc = Math.sin(Math.PI * e) * Math.hypot(to.x - cursor.x, to.y - cursor.y) * 0.08
-      cursor = isTouch ? to : { x: cursor.x + (to.x - cursor.x) * e, y: cursor.y + (to.y - cursor.y) * e - arc }
+      cursor = { x: cursor.x + (to.x - cursor.x) * e, y: cursor.y + (to.y - cursor.y) * e - arc }
       pressed = null
       hover = k > 0.7 && "pk" in step.to ? step.to.pk : null
       look = k === 1 && step.look ? step.look : "arrow"
@@ -210,7 +207,6 @@ export function frameAt<S>(
       pressed = k < 1 && "pk" in step.to ? step.to.pk : null
       // The change lands on the press, as a real click's would.
       step.act(state, step.at)
-      touch = t - step.at < 0.42 ? 1 : 0
     } else if (step.kind === "set") {
       step.act(state, step.at)
     } else if (step.kind === "run") {
@@ -224,17 +220,8 @@ export function frameAt<S>(
     }
   }
 
-  if (isTouch) {
-    // A finger shows for the beat before its tap too.
-    const next = film.steps.find((s) => s.kind === "click" && s.at > t)
-    if (next && next.kind === "click" && next.at - t < 0.18) {
-      touch = 1
-      cursor = locate(next.to)
-    }
-  }
-
   const presence = clamp01((t - enter) / 0.45) * clamp01((film.length - 0.9 - t) / 0.4)
-  return { state, cursor, pressed, hover, look, presence, touch, sinceKey: t - lastKey }
+  return { state, cursor, pressed, hover, look, presence, sinceKey: t - lastKey }
 }
 
 // ─── Following the content ──────────────────────────────────────────────────

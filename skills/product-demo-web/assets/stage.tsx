@@ -28,6 +28,9 @@ export type FilmOptions = {
   still: number
   /** The frame a poster shows (`html.still`, for a thumbnail). */
   pose: number
+  /** Hold this frame and never play: a phone, where a cursor cannot be
+   *  followed. Pass it below the breakpoint, leave it out above. */
+  hold?: number
   /** Sets the scene up on the stage's root and returns how to draw it. */
   setup: (root: HTMLElement) => Scene
 }
@@ -35,14 +38,15 @@ export type FilmOptions = {
 /**
  * Plays a film on `root`. It holds for three reasons, and resumes where it
  * stood for each, never skipping on: the reader paused it, the tab is
- * hidden, or the stage is off screen. Reduced motion draws one still frame
- * and never plays, a poster (`html.still`) draws `pose`, and `?at=<seconds>`
- * holds any frame for review. Space pauses and plays, R starts again.
+ * hidden, or the stage is off screen. Some frames never play: reduced
+ * motion draws `still`, a phone draws `hold`, a poster (`html.still`) draws
+ * `pose`, and `?at=<seconds>` holds any frame for review. Space pauses and
+ * plays, R starts again.
  */
 export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOptions) {
   const [paused, setPaused] = useState(false)
   const toggle = useRef<() => void>(() => {})
-  const { length, still, pose, setup } = options
+  const { length, still, pose, hold, setup } = options
 
   useEffect(() => {
     const node = root.current
@@ -55,10 +59,10 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
     // can be named, opened and judged, since each is drawn from its time.
     const asked = Number.parseFloat(new URLSearchParams(window.location.search).get("at") ?? "")
     const frame = Number.isFinite(asked) ? Math.min(Math.max(asked, 0), length) : null
-    if (poster || reduce || frame !== null) {
+    if (poster || reduce || frame !== null || hold !== undefined) {
       node.dataset.held = "true"
       // Let React mount the frame's state, then draw it settled.
-      const at = frame ?? (poster ? pose : still)
+      const at = frame ?? (poster ? pose : (hold ?? still))
       const ids = [50, 300, 700, 1300].map((ms) => window.setTimeout(() => scene.draw(at), ms))
       return () => {
         ids.forEach((id) => window.clearTimeout(id))
@@ -69,13 +73,13 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
     let raf = 0
     let origin = performance.now()
     let stoppedAt: number | null = null
-    const hold = { reader: false, hidden: document.hidden, away: false }
+    const holds = { reader: false, hidden: document.hidden, away: false }
     const tick = (now: number) => {
       scene.draw(((now - origin) / 1000) % length)
       raf = requestAnimationFrame(tick)
     }
     const run = () => {
-      const stop = hold.reader || hold.hidden || hold.away
+      const stop = holds.reader || holds.hidden || holds.away
       if (stop && stoppedAt === null) {
         stoppedAt = performance.now()
         cancelAnimationFrame(raf)
@@ -85,23 +89,23 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
         raf = requestAnimationFrame(tick)
       }
     }
-    if (hold.hidden) stoppedAt = origin
+    if (holds.hidden) stoppedAt = origin
     else raf = requestAnimationFrame(tick)
 
     const pause = (next: boolean) => {
-      hold.reader = next
+      holds.reader = next
       node.dataset.paused = String(next)
       setPaused(next)
       run()
     }
-    toggle.current = () => pause(!hold.reader)
+    toggle.current = () => pause(!holds.reader)
 
     const onVisibility = () => {
-      hold.hidden = document.hidden
+      holds.hidden = document.hidden
       run()
     }
     const onScreen = new IntersectionObserver(([entry]) => {
-      hold.away = !entry?.isIntersecting
+      holds.away = !entry?.isIntersecting
       run()
     })
     onScreen.observe(node)
@@ -112,7 +116,7 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
       if (target.closest?.("button, a, input, textarea, select, [contenteditable]")) return
       if (event.code === "Space") {
         event.preventDefault()
-        pause(!hold.reader)
+        pause(!holds.reader)
       } else if (event.key === "r" || event.key === "R") {
         pause(false)
         origin = performance.now()
@@ -131,7 +135,7 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
       setPaused(false)
       scene.dispose?.()
     }
-  }, [root, length, still, pose, setup])
+  }, [root, length, still, pose, hold, setup])
 
   return { paused, toggle: () => toggle.current() }
 }
@@ -188,7 +192,6 @@ export type HandRefs = {
   root: RefObject<HTMLDivElement | null>
   arrow: RefObject<SVGSVGElement | null>
   beam: RefObject<SVGSVGElement | null>
-  finger: RefObject<HTMLDivElement | null>
 }
 
 /** The cursor's elements, one stable object for the life of the stage. */
@@ -196,55 +199,45 @@ export function useHand(): HandRefs {
   const root = useRef<HTMLDivElement>(null)
   const arrow = useRef<SVGSVGElement>(null)
   const beam = useRef<SVGSVGElement>(null)
-  const finger = useRef<HTMLDivElement>(null)
-  return useMemo(() => ({ root, arrow, beam, finger }), [])
+  return useMemo(() => ({ root, arrow, beam }), [])
 }
 
 /**
- * The scripted cursor, above everything on the stage. A pointer (an arrow,
- * an I-beam over text) on a desktop, a fingertip that shows only around a
- * tap on a touch screen. Hidden from assistive technology: it is the film's,
- * not the reader's. Left out of a poster (`html.still`).
+ * The scripted cursor, above everything on the stage: an arrow, an I-beam
+ * over text. Hidden from assistive technology: it is the film's, not the
+ * reader's. Left out of a poster (`html.still`). Not rendered on a phone,
+ * which holds a frame instead of playing.
  */
-export function Hand({ refs, touch }: { refs: HandRefs; touch: boolean }) {
+export function Hand({ refs }: { refs: HandRefs }) {
   return (
     <div
       ref={refs.root}
       aria-hidden
       className="pointer-events-none fixed top-0 left-0 z-50 opacity-0 will-change-transform [.still_&]:hidden"
     >
-      {touch ? (
-        <div
-          ref={refs.finger}
-          className="size-10 rounded-full bg-white/30 opacity-0 shadow-[0_2px_10px_rgb(0_0_0/0.25)] ring-1 ring-black/15 transition-[opacity,transform] duration-150 ease-out will-change-transform"
+      {/* 24px tall, its tip on the point. */}
+      <svg
+        ref={refs.arrow}
+        viewBox="66 -32.5 380.5 573.5"
+        className="absolute top-[-1.26px] left-[-1.97px] h-6 w-[15.9px] origin-[1.97px_1.26px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
+      >
+        <path d={ARROW} fill="white" stroke="white" strokeWidth="91" strokeLinejoin="round" />
+        <path d={ARROW} fill="black" stroke="black" strokeWidth="31" strokeLinejoin="round" />
+      </svg>
+      {/* The I-beam in the text's own ink: no glow, no flash. */}
+      <svg
+        ref={refs.beam}
+        viewBox="0 0 10 20"
+        className="absolute -top-2.5 -left-1 h-5 w-2.5 text-current opacity-0 transition-opacity duration-100"
+      >
+        <path
+          d="M2 1.5h2.2a.8.8 0 01.8.8v15.4a.8.8 0 01-.8.8H2M8 1.5H5.8a.8.8 0 00-.8.8v15.4a.8.8 0 00.8.8H8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
         />
-      ) : (
-        <>
-          {/* 24px tall, its tip on the point. */}
-          <svg
-            ref={refs.arrow}
-            viewBox="66 -32.5 380.5 573.5"
-            className="absolute top-[-1.26px] left-[-1.97px] h-6 w-[15.9px] origin-[1.97px_1.26px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
-          >
-            <path d={ARROW} fill="white" stroke="white" strokeWidth="91" strokeLinejoin="round" />
-            <path d={ARROW} fill="black" stroke="black" strokeWidth="31" strokeLinejoin="round" />
-          </svg>
-          {/* The I-beam in the text's own ink: no glow, no flash. */}
-          <svg
-            ref={refs.beam}
-            viewBox="0 0 10 20"
-            className="absolute -top-2.5 -left-1 h-5 w-2.5 text-current opacity-0 transition-opacity duration-100"
-          >
-            <path
-              d="M2 1.5h2.2a.8.8 0 01.8.8v15.4a.8.8 0 01-.8.8H2M8 1.5H5.8a.8.8 0 00-.8.8v15.4a.8.8 0 00.8.8H8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </>
-      )}
+      </svg>
     </div>
   )
 }
@@ -263,11 +256,6 @@ export function drawHand<S>(refs: HandRefs, frame: Frame<S>) {
     arrow.style.opacity = frame.look === "arrow" ? "1" : "0"
     beam.style.opacity = frame.look === "text" ? "1" : "0"
     arrow.style.transform = frame.pressed ? "scale(0.86)" : "scale(1)"
-  }
-  const finger = refs.finger.current
-  if (finger) {
-    finger.style.opacity = String(frame.touch)
-    finger.style.transform = `translate3d(-50%, -50%, 0) scale(${frame.pressed ? 0.82 : 1})`
   }
 }
 
