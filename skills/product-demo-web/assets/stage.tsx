@@ -36,7 +36,8 @@ export type FilmOptions = {
  * Plays a film on `root`. It holds for three reasons, and resumes where it
  * stood for each, never skipping on: the reader paused it, the tab is
  * hidden, or the stage is off screen. Reduced motion draws one still frame
- * and never plays. Space pauses and plays, R starts again.
+ * and never plays, a poster (`html.still`) draws `pose`, and `?at=<seconds>`
+ * holds any frame for review. Space pauses and plays, R starts again.
  */
 export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOptions) {
   const [paused, setPaused] = useState(false)
@@ -50,10 +51,14 @@ export function useFilm(root: RefObject<HTMLElement | null>, options: FilmOption
 
     const poster = document.documentElement.classList.contains("still")
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (poster || reduce) {
+    // `?at=12.5` holds the film on that second: the review's lab. Any frame
+    // can be named, opened and judged, since each is drawn from its time.
+    const asked = Number.parseFloat(new URLSearchParams(window.location.search).get("at") ?? "")
+    const frame = Number.isFinite(asked) ? Math.min(Math.max(asked, 0), length) : null
+    if (poster || reduce || frame !== null) {
       node.dataset.held = "true"
       // Let React mount the frame's state, then draw it settled.
-      const at = poster ? pose : still
+      const at = frame ?? (poster ? pose : still)
       const ids = [50, 300, 700, 1300].map((ms) => window.setTimeout(() => scene.draw(at), ms))
       return () => {
         ids.forEach((id) => window.clearTimeout(id))
@@ -199,14 +204,14 @@ export function useHand(): HandRefs {
  * The scripted cursor, above everything on the stage. A pointer (an arrow,
  * an I-beam over text) on a desktop, a fingertip that shows only around a
  * tap on a touch screen. Hidden from assistive technology: it is the film's,
- * not the reader's.
+ * not the reader's. Left out of a poster (`html.still`).
  */
 export function Hand({ refs, touch }: { refs: HandRefs; touch: boolean }) {
   return (
     <div
       ref={refs.root}
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-50 opacity-0 will-change-transform"
+      className="pointer-events-none fixed top-0 left-0 z-50 opacity-0 will-change-transform [.still_&]:hidden"
     >
       {touch ? (
         <div

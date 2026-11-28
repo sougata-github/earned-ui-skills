@@ -50,6 +50,39 @@ Keywords come from OpenSEO (United States, monthly searches, checked
 | widget ui | 110 | 2 |
 | what is a bento grid | 50 | 0 |
 
+## product-demo-web
+
+Checked 2026-11-28, same source. The name follows the bigger term: "product
+demo" over "demo video", and over "custom video component", which has no
+measured volume (a "video component" search is for a video player).
+
+| Keyword | Searches | KD |
+| --- | --- | --- |
+| remotion | 14,800 | 12 |
+| product demo | 1,600 | 13 |
+| demo video | 880 | 23 |
+| video component | 720 | 3 |
+| product video | 590 | 13 |
+| ui animation | 590 | 14 |
+| launch video | 390 | 3 |
+| hero video | 320 | 0 |
+| ai chat ui | 320 | 7 |
+| product launch video | 260 | 0 |
+| prefers reduced motion | 260 | 23 |
+| interactive demo | 170 | 21 |
+| animated ui | 170 | 14 |
+| cursor animation | 140 | 0 |
+| landing page video | 140 | 0 |
+| product demo video | 140 | 18 |
+| remotion alternative | 110 | 0 |
+| programmatic video | 110 | 0 |
+| shadcn ai elements | 50 | 0 |
+| ui sdk | 10 | |
+
+"remotion" is answered, not targeted: the FAQ says plainly when Remotion is
+the right tool (a video file). "animated cursor" (5,400) is left out: it
+means Windows cursor packs.
+
 ## How the pages use them
 
 - Headings in a skill page's body are questions in the searched wording,
@@ -62,4 +95,5 @@ Keywords come from OpenSEO (United States, monthly searches, checked
   `/llms.txt` lists them. Both are written by Velite when the content
   builds.
 - The easy wins are the low difficulty terms: liquid glass css, liquid
-  glass react, bento grid, frontend design skill, cursor skills.
+  glass react, bento grid, frontend design skill, cursor skills, hero video,
+  landing page video, remotion alternative, product demo.

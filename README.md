@@ -22,6 +22,7 @@ workflow to build its own.
 | --- | --- | --- |
 | [`liquid-glass-web`](skills/liquid-glass-web/SKILL.md) | Apple style Liquid Glass on the web with real refraction (WebGL2), not a backdrop blur | Ready |
 | [`widget-bento-web`](skills/widget-bento-web/SKILL.md) | A bento of live widgets where every tile proves something the page says, composed on every screen | Ready |
+| [`product-demo-web`](skills/product-demo-web/SKILL.md) | A product demo made of the product's real, accessible components, worked by a scripted cursor and played like a film | Ready |
 
 ## Install
 
@@ -37,6 +38,7 @@ Just one skill:
 ```bash
 npx skills add sougata-github/earned-ui-skills --skill liquid-glass-web
 npx skills add sougata-github/earned-ui-skills --skill widget-bento-web
+npx skills add sougata-github/earned-ui-skills --skill product-demo-web
 ```
 
 Or copy a folder from `skills/` into your agent's skills directory.
@@ -87,6 +89,34 @@ when to use each, and the lessons from building it.
 Its live demo is the launch day wall on the site: 21 tiles telling one
 story.
 
+## product-demo-web
+
+Ask your agent for a demo ("a product demo of the model picker for the
+hero") and the skill takes it through:
+
+1. One task, told in the order a person acts, with the peak and the poster
+   named first
+2. The components built for real, on accessible primitives (UI SDK, or
+   shadcn/ui on UI SDK), each controlled by one state object
+3. A script on one clock: any frame is drawn from its time alone, so the
+   loop restarts cleanly, a pause resumes where it stood, and `?at=` holds
+   any second for review
+4. The stage: a traced cursor in its own layer, popups from their control
+   on a spring, typing that never reflows, answers streaming word by word,
+   a scroll that glides
+5. Accessible by design: a labelled group with a description, its window
+   inert, one pause button, holds off screen and in a hidden tab, a still
+   frame for reduced motion
+6. A phone script of its own, then a review frame by frame and a checklist
+
+Inside: a small film engine (`film.ts`, no React, no DOM), a React stage
+(`stage.tsx`) with the clock, the cursor and the pause button on UI SDK, the
+part to primitive mapping, every motion number, and the lessons from
+building it.
+
+Its live demo is the model picker film on the site: a composer and an
+agent's answer, built on UI SDK and shadcn's AI elements.
+
 ## The site
 
 [earned-ui-skills.vercel.app](https://earned-ui-skills.vercel.app) is the
@@ -102,6 +132,8 @@ cd site && pnpm install && pnpm dev   # localhost:3201
 - `/` lists the skills, `/skills/<name>/` is a skill's page
 - `/demo/widget-bento-web/` is the wall (add `?lab` for the bento lab)
 - `/demo/liquid-glass-web/` is the glass demo
+- `/demo/product-demo-web/` is the model picker film (add `?at=<seconds>` to
+  hold a frame, `?still` for its poster)
 - `pnpm build` writes the static site to `site/out`. Canonical URLs, the
   sitemap, robots.txt and llms.txt are built for
   `https://earned-ui-skills.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` to build
@@ -116,6 +148,8 @@ cd site && pnpm install && pnpm dev   # localhost:3201
   [WWDC25 Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219)
 - [Emil Kowalski's skills](https://github.com/emilkowalski/skills), the
   `apple-design` skill composes with this one for motion
+- [UI SDK](https://ui-sdk.dev) and [shadcn/ui](https://ui.shadcn.com) for
+  the primitives and AI elements the product demo is built on
 - [kube.io](https://kube.io/blog/liquid-glass-css-svg/) on the physics, and
   [Liquid Glass Studio](https://github.com/iyinchao/liquid-glass-studio)
 

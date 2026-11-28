@@ -1,8 +1,8 @@
 // A skill's live demo, in a frame on its page. The demo is its own page, so
 // inside the frame it fits the frame the way it fits any window.
 //
-// The frame's shape is set per demo. The glass bento needs height on a
-// phone, where it stacks. The wall is one screen at 16:9 from md up, and
+// The frame's shape is set per demo. The glass bento and the film's chat
+// window need height on a phone. The wall is one screen at 16:9 from md up, and
 // below that it is a moving preview of its first tiles: touches pass
 // through to the page, and the link opens the whole wall.
 const FRAME: Record<string, { box: string; frame: string }> = {
@@ -13,6 +13,11 @@ const FRAME: Record<string, { box: string; frame: string }> = {
   "widget-bento-web": {
     box: "aspect-[4/5] md:aspect-video",
     frame: "pointer-events-none md:pointer-events-auto",
+  },
+  // A chat window and the bar under it need height on a phone.
+  "product-demo-web": {
+    box: "h-[42rem] md:h-auto md:aspect-[16/11]",
+    frame: "",
   },
 }
 

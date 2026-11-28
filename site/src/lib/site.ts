@@ -12,11 +12,11 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://earned-ui-
 export const SITE_NAME = "Earned UI Skills"
 export const SITE_TITLE = "Earned UI Skills: agent skills for Claude Code, Codex and Cursor"
 export const SITE_DESCRIPTION =
-  "Free, open source UI skills for coding agents. Each skill folds a real build into a workflow that Claude Code, Codex or Cursor can follow: Liquid Glass with real refraction, and a bento of live widgets."
+  "Free, open source UI skills for coding agents. Each skill folds a real build into a workflow that Claude Code, Codex or Cursor can follow: Liquid Glass with real refraction, a bento of live widgets, and a product demo made of real components."
 
 /** For search results: under 160 characters. */
 export const SITE_SEO_DESCRIPTION =
-  "Free, open source agent skills for Claude Code, Codex and Cursor: Liquid Glass with real refraction, and a bento of live widgets. Each one built in a lab."
+  "Free, open source agent skills for Claude Code, Codex and Cursor: Liquid Glass, a bento of live widgets, and product demos made of real components."
 
 export const REPO = "sougata-github/earned-ui-skills"
 export const REPO_URL = `https://github.com/${REPO}`

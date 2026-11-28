@@ -6,6 +6,7 @@ import { ArrowRight02Icon } from "@hugeicons/core-free-icons"
 import { CopyCommand } from "@/components/copy-command"
 import { FaqList } from "@/components/faq-list"
 import { JsonLd } from "@/components/json-ld"
+import { Poster } from "@/components/poster"
 import { SHELL } from "@/components/site-chrome"
 import { HOME_FAQ } from "@/lib/faq"
 import { homeStructuredData, pageMetadata } from "@/lib/seo"
@@ -36,21 +37,9 @@ export const metadata: Metadata = pageMetadata({
     "claude skills vs mcp",
     "liquid glass",
     "bento grid",
+    "product demo",
   ],
 })
-
-// Demos that are not skills: built on a skill's code, shown in the same
-// list. The card shows the demo's own poster frame (?still), static.
-const DEMOS = [
-  {
-    slug: "model-picker",
-    label: "demo",
-    title: "Minimal model picker",
-    builds:
-      "A chat composer's model picker, with effort and speed, a plus menu and an upload sheet, in a chat window framed in liquid glass by the liquid-glass-web renderer. Played as a film.",
-    href: "/demo/model-picker/",
-  },
-]
 
 const H2 = "font-heading text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.08] font-medium tracking-tighter text-balance"
 
@@ -61,7 +50,7 @@ const INSTALL_STEPS = [
   },
   {
     title: "Ask for what you want",
-    text: "Ask your agent for a liquid glass player, or a features section with live widgets. It loads the skill whose description matches the request.",
+    text: "Ask your agent for a liquid glass player, a features section with live widgets, or a product demo of a feature. It loads the skill whose description matches the request.",
   },
   {
     title: "Tune it in the lab",
@@ -101,13 +90,7 @@ export default function HomePage() {
                 className="grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
               >
                 <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
-                  <img
-                    src={skill.poster}
-                    alt={skill.posterAlt}
-                    width={1600}
-                    height={900}
-                    className="absolute inset-0 size-full object-cover"
-                  />
+                  <Poster src={skill.poster} alt={skill.posterAlt} />
                 </div>
                 <div className="flex flex-col justify-between gap-10 p-6 sm:p-8">
                   <div>
@@ -116,41 +99,6 @@ export default function HomePage() {
                       {skill.title}
                     </h3>
                     <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{skill.builds}</p>
-                  </div>
-                  <span className="flex items-center gap-2 text-[14px] font-semibold">
-                    See it live
-                    <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={2.5} className="size-4" />
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-          {DEMOS.map((demo) => (
-            <li key={demo.slug}>
-              <Link
-                href={demo.href}
-                className="grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
-              >
-                <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
-                  {/* The demo's poster frame, still: touches pass through to
-                      the link. Lazy, so it loads only when scrolled to. */}
-                  <iframe
-                    src={`${demo.href}?embed&still`}
-                    title={demo.title}
-                    loading="lazy"
-                    tabIndex={-1}
-                    className="pointer-events-none absolute inset-0 size-full border-0"
-                  />
-                </div>
-                <div className="flex flex-col justify-between gap-10 p-6 sm:p-8">
-                  <div>
-                    <p className="font-mono text-[12px] text-ink-soft">
-                      {demo.slug} · {demo.label}
-                    </p>
-                    <h3 className="mt-4 font-heading text-[26px] leading-[1.1] font-medium tracking-tighter text-balance sm:text-[30px]">
-                      {demo.title}
-                    </h3>
-                    <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{demo.builds}</p>
                   </div>
                   <span className="flex items-center gap-2 text-[14px] font-semibold">
                     See it live

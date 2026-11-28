@@ -6,6 +6,7 @@ import { CopyCommand } from "@/components/copy-command"
 import { DemoFrame } from "@/components/demo-frame"
 import { FaqList } from "@/components/faq-list"
 import { JsonLd } from "@/components/json-ld"
+import { Poster } from "@/components/poster"
 import { Mdx } from "@/components/mdx"
 import { SHELL } from "@/components/site-chrome"
 import { pageMetadata, skillStructuredData } from "@/lib/seo"
@@ -124,14 +125,7 @@ export default async function SkillPage({ params }: Props) {
               <li key={other.slug}>
                 <Link href={other.href} className="block overflow-hidden rounded-[28px] bg-tile">
                   <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={other.poster}
-                      alt={other.posterAlt}
-                      width={1600}
-                      height={900}
-                      loading="lazy"
-                      className="absolute inset-0 size-full object-cover"
-                    />
+                    <Poster src={other.poster} alt={other.posterAlt} lazy />
                   </div>
                   <div className="p-6">
                     <p className="font-mono text-[12px] text-ink-soft">{other.slug}</p>

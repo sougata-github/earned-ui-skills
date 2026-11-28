@@ -21,7 +21,7 @@ export const HOME_FAQ: Faq[] = [
     question: "What is Earned UI Skills?",
     answer: [
       "Earned UI Skills is a free, open source collection of agent skills for building user interfaces. Each skill comes from a real build and carries the order to work in, the rules, a small reference implementation and the mistakes worth not repeating.",
-      "It has two skills today: liquid-glass-web for Apple style Liquid Glass with real refraction, and widget-bento-web for a bento of live widgets.",
+      "It has three skills today: liquid-glass-web for Apple style Liquid Glass with real refraction, widget-bento-web for a bento of live widgets, and product-demo-web for a product demo made of real, accessible components and played like a film.",
     ],
   },
   {
