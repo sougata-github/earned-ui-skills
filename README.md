@@ -8,6 +8,10 @@
 
 <sub>The launch day wall built with the <code>widget-bento-web</code> skill: 21 tiles, one story, every widget stepping through its states.</sub>
 
+<img src="demo-assets/product-demo-picker.png" alt="A chat window in a liquid glass frame on a sky of clouds, its model picker open on Anthropic with Claude Opus 5.5 chosen, effort and speed below, a scripted cursor on the composer and a pause button under the window" width="100%">
+
+<sub>The model picker film built with the <code>product-demo-web</code> skill: real components on UI SDK, worked by a scripted cursor. Pure code, no screen recording.</sub>
+
 UI skills for coding agents, earned the hard way. Each one folds a real
 build into a workflow an agent can follow: the order to work in, the rules,
 a small reference implementation to adapt, and the mistakes worth not
