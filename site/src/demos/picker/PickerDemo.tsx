@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { Geist } from "next/font/google"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { PauseIcon, PlayIcon } from "@hugeicons/core-free-icons"
 
 import { GlassStage, type GlassMaterial } from "@/skill/glass/glass"
 
@@ -28,10 +30,11 @@ import { Navbar, Thread } from "./thread"
 // transform on the GPU, written straight to the DOM each frame.
 //
 // A phone gets a touch that shows only around each tap, and full-width
-// sheets above the composer. Space pauses, R starts again, D switches the
-// theme. Reduced motion shows one still: the picker open with every choice
-// made. `?still` (the home page's card) shows a poster instead: the choices
-// on the trigger, nothing open, no hand.
+// sheets above the composer. The button under the window pauses and plays
+// (Space too), R starts again, D switches the theme. Reduced motion shows
+// one still: the picker open with every choice made. `?still` (the home
+// page's card) shows a poster instead: the choices on the trigger, nothing
+// open, no hand, no bar.
 
 const geist = Geist({ subsets: ["latin"], display: "swap" })
 
@@ -299,24 +302,33 @@ export function PickerDemo() {
     }
     raf = requestAnimationFrame(tick)
 
+    const pause = (paused: boolean) => {
+      root.dataset.paused = String(paused)
+      if (paused) {
+        pausedAt = performance.now()
+        cancelAnimationFrame(raf)
+      } else if (pausedAt !== null) {
+        origin += performance.now() - pausedAt
+        pausedAt = null
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    // The button, by delegation: this effect owns the clock.
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as HTMLElement).closest("[data-action=toggle]")) pause(pausedAt === null)
+    }
+    root.addEventListener("click", onClick)
+
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
       if (event.code === "Space") {
+        // On the focused button, Space is its own click.
+        if ((event.target as HTMLElement).closest?.("[data-action=toggle]")) return
         event.preventDefault()
-        if (pausedAt === null) {
-          pausedAt = performance.now()
-          cancelAnimationFrame(raf)
-        } else {
-          origin += performance.now() - pausedAt
-          pausedAt = null
-          raf = requestAnimationFrame(tick)
-        }
+        pause(pausedAt === null)
       } else if (event.key === "r" || event.key === "R") {
+        pause(false)
         origin = performance.now()
-        if (pausedAt !== null) {
-          pausedAt = null
-          raf = requestAnimationFrame(tick)
-        }
       } else if (event.key === "d" || event.key === "D") {
         base = !base
         theme(false)
@@ -332,6 +344,8 @@ export function PickerDemo() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener("keydown", onKey)
+      root.removeEventListener("click", onClick)
+      delete root.dataset.paused
       flipped = false
       theme(false)
       resize.disconnect()
@@ -361,51 +375,90 @@ export function PickerDemo() {
 .pk-row{animation:pk-row 360ms cubic-bezier(0.23,1,0.32,1) both}
 @keyframes pk-row{from{opacity:0;transform:translateY(4px)}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:cubic-bezier(0.23,1,0.32,1)}
-@media (prefers-reduced-motion:reduce){.pk-word,.pk-row{animation:none}}`}
+@media (prefers-reduced-motion:reduce){.pk-word,.pk-row{animation:none}}
+.picker[data-paused=true] [data-film] *{animation-play-state:paused!important}`}
       </style>
 
       {/* The sky, full bleed. The glass frame is drawn on it. */}
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
 
       <div className="absolute inset-0 grid place-items-center p-6 sm:p-10">
-        <div
-          data-shown={ui.shown}
-          className={cn(
-            "w-full transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
-            // The exit is quicker than the entrance.
-            "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
-            mobile ? "h-full" : "max-w-[40rem]"
-          )}
-        >
-          {/* The chat window, the glass frame around it. */}
+        <div className={cn("flex w-full flex-col gap-6", mobile ? "h-full" : "max-w-[40rem]")}>
           <div
-            ref={windowRef}
+            data-film
+            data-shown={ui.shown}
             className={cn(
-              geist.className,
-              "relative flex flex-col overflow-visible rounded-[24px] bg-(--pk-surface) text-(--pk-ink) shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]",
-              "group-data-[fallback=true]/film:ring-8 group-data-[fallback=true]/film:ring-white/40",
-              mobile ? "h-full" : "h-[min(40rem,calc(100dvh-6rem))]"
+              "w-full transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
+              // The exit is quicker than the entrance.
+              "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
+              mobile && "min-h-0 flex-1"
             )}
           >
-            <Navbar ui={ui} />
-            {/* The thread: empty until the message is sent. The film moves
+            {/* The chat window, the glass frame around it. */}
+            <div
+              ref={windowRef}
+              className={cn(
+                geist.className,
+                "relative flex flex-col overflow-visible rounded-[24px] bg-(--pk-surface) text-(--pk-ink) shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]",
+                "group-data-[fallback=true]/film:ring-8 group-data-[fallback=true]/film:ring-white/40",
+                mobile
+                  ? "h-full"
+                  : // The poster has no bar under it, so its window keeps the room.
+                    "h-[min(40rem,calc(100dvh-10rem))] [.still_&]:h-[min(40rem,calc(100dvh-6rem))]"
+              )}
+            >
+              <Navbar ui={ui} />
+              {/* The thread: empty until the message is sent. The film moves
                 its content, the edges fade it out under the navbar and
                 above the composer. */}
-            <div
-              ref={threadRef}
-              className="relative min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-20px),transparent)]"
-            >
-              {/* Where the hand clicks outside a menu to close it: empty
+              <div
+                ref={threadRef}
+                className="relative min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-20px),transparent)]"
+              >
+                {/* Where the hand clicks outside a menu to close it: empty
                   thread, clear of every popup. */}
-              <span data-pk="outside" aria-hidden className="absolute top-[14%] left-[16%] size-1" />
-              <div ref={contentRef} className="px-5 pt-3 pb-6 will-change-transform sm:px-8">
-                <Thread ui={ui} />
+                <span data-pk="outside" aria-hidden className="absolute top-[14%] left-[16%] size-1" />
+                <div ref={contentRef} className="px-5 pt-3 pb-6 will-change-transform sm:px-8">
+                  <Thread ui={ui} />
+                </div>
               </div>
+              <div className="p-3 sm:p-4">
+                <Composer ui={ui} mobile={mobile} caret={caret} text={PROMPT} />
+              </div>
+              <UploadLayer />
             </div>
-            <div className="p-3 sm:p-4">
-              <Composer ui={ui} mobile={mobile} caret={caret} text={PROMPT} />
-            </div>
-            <UploadLayer />
+          </div>
+
+          {/* Under the window, clear of the glass frame: the film's name and
+            its pause and play. Left out of the poster. */}
+          <div
+            className={cn(
+              geist.className,
+              "flex shrink-0 items-center justify-between gap-4 px-1 text-on-art [.still_&]:hidden"
+            )}
+          >
+            <p className="truncate text-sm font-medium [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
+              Model picker <span className="font-normal text-on-art/70">Custom video</span>
+            </p>
+            <button
+              type="button"
+              data-action="toggle"
+              aria-label="Pause or play"
+              className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-on-art-inverse/80 ring-1 ring-on-art/10 transition-[background-color,scale] duration-150 ease-out hover:bg-on-art-inverse active:scale-[0.94] motion-reduce:hidden"
+            >
+              {/* Pause while it plays, play while it is paused: they trade
+                places with a short scale and fade. */}
+              <HugeiconsIcon
+                icon={PauseIcon}
+                strokeWidth={2}
+                className="absolute size-4 transition-[opacity,scale] duration-200 ease-out group-data-[paused=true]/film:scale-50 group-data-[paused=true]/film:opacity-0"
+              />
+              <HugeiconsIcon
+                icon={PlayIcon}
+                strokeWidth={2}
+                className="absolute size-4 scale-50 opacity-0 transition-[opacity,scale] duration-200 ease-out group-data-[paused=true]/film:scale-100 group-data-[paused=true]/film:opacity-100"
+              />
+            </button>
           </div>
         </div>
       </div>
@@ -433,20 +486,8 @@ export function PickerDemo() {
               viewBox="66 -32.5 380.5 573.5"
               className="absolute top-[-1.26px] left-[-1.97px] h-6 w-[15.9px] origin-[1.97px_1.26px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
             >
-              <path
-                d={ARROW}
-                fill="white"
-                stroke="white"
-                strokeWidth="91"
-                strokeLinejoin="round"
-              />
-              <path
-                d={ARROW}
-                fill="black"
-                stroke="black"
-                strokeWidth="31"
-                strokeLinejoin="round"
-              />
+              <path d={ARROW} fill="white" stroke="white" strokeWidth="91" strokeLinejoin="round" />
+              <path d={ARROW} fill="black" stroke="black" strokeWidth="31" strokeLinejoin="round" />
             </svg>
             {/* The I-beam in the composer's own ink: no glow, no flash. */}
             <svg
