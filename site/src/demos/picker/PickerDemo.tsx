@@ -183,8 +183,16 @@ export function PickerDemo() {
       let target = max
       const node = focus ? q(focus) : null
       if (node) {
-        const top = node.getBoundingClientRect().top - content.getBoundingClientRect().top
-        target = Math.min(max, Math.max(0, top - 28))
+        // Only as far as it takes to bring it into view, clear of the
+        // faded edges: nothing moves when it is in view already.
+        const box = node.getBoundingClientRect()
+        const top = box.top - content.getBoundingClientRect().top
+        const pad = 28
+        target = scroll
+        if (top - pad < scroll) target = top - pad
+        else if (top + box.height + pad > scroll + view.clientHeight)
+          target = top + box.height + pad - view.clientHeight
+        target = Math.min(max, Math.max(0, target))
       }
       const dt = t - lastT
       lastT = t
@@ -383,17 +391,18 @@ export function PickerDemo() {
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
 
       <div className="absolute inset-0 grid place-items-center p-6 sm:p-10">
-        <div className={cn("flex w-full flex-col gap-6", mobile ? "h-full" : "max-w-[40rem]")}>
-          <div
-            data-film
-            data-shown={ui.shown}
-            className={cn(
-              "w-full transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
-              // The exit is quicker than the entrance.
-              "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
-              mobile && "min-h-0 flex-1"
-            )}
-          >
+        {/* The window and the bar under it arrive and leave together. */}
+        <div
+          data-film
+          data-shown={ui.shown}
+          className={cn(
+            "flex w-full flex-col gap-6 transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
+            // The exit is quicker than the entrance.
+            "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
+            mobile ? "h-full" : "max-w-[40rem]"
+          )}
+        >
+          <div className={cn("w-full", mobile && "min-h-0 flex-1")}>
             {/* The chat window, the glass frame around it. */}
             <div
               ref={windowRef}
@@ -444,7 +453,7 @@ export function PickerDemo() {
               type="button"
               data-action="toggle"
               aria-label="Pause or play"
-              className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-on-art-inverse/80 ring-1 ring-on-art/10 transition-[background-color,scale] duration-150 ease-out hover:bg-on-art-inverse active:scale-[0.94] motion-reduce:hidden"
+              className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-on-art-inverse shadow-[0_2px_8px_rgb(0_0_0/0.2)] ring-1 ring-on-art/10 transition-[scale] duration-150 ease-out active:scale-[0.94] motion-reduce:hidden"
             >
               {/* Pause while it plays, play while it is paused: they trade
                 places with a short scale and fade. */}

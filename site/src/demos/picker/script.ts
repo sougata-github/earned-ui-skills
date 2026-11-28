@@ -246,21 +246,14 @@ export function buildScript(mobile: boolean) {
   run(replyAt, replyFor, (ui, k) => (ui.replied = Math.ceil(k * REPLY_WORDS)))
   cue(replyAt + replyFor, (ui) => (ui.busy = false))
 
-  // 5. A look back: the thread scrolls to each part and the hand opens it,
-  //    the reasoning, the task's steps, then the stack trace.
+  // 5. A look back: the hand opens the reasoning (the thread scrolls only
+  //    if it is out of view), a beat to read it, and the film fades out.
   t = Math.max(t, replyAt + replyFor + 0.8)
-  const look = (pk: string, act: Act, read: number) => {
-    cue(t, (ui) => (ui.focus = pk))
-    wait(0.6)
-    go(pk, act, read)
-  }
-  look("think", (ui) => (ui.thinkOpen = true), 1.9)
-  look("task", (ui) => (ui.taskOpen = true), 1.5)
-  look("stack", (ui) => (ui.stackOpen = true), 2.4)
-  move(REST, 1)
-  wait(0.6)
+  cue(t, (ui) => (ui.focus = "think"))
+  wait(0.3)
+  go("think", (ui) => (ui.thinkOpen = true), 2.2)
   steps.push({ at: t, dur: 0, kind: "set", act: (ui) => (ui.shown = false) })
-  wait(0.6)
+  wait(0.7)
 
   steps.sort((a, b) => a.at - b.at)
   return { steps, length: t, still, pose }

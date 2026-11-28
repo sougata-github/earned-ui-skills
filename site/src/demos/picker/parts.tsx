@@ -368,8 +368,13 @@ function Row({
         selected && "bg-(--pk-accent)/10 text-(--pk-accent) data-[hover]:bg-(--pk-accent)/14"
       )}
     >
-      <HugeiconsIcon strokeWidth={2} icon={icon} className="size-4.5 shrink-0" />
-      <span className={cn("min-w-0 flex-1 text-sm text-(--pk-ink)", selected && "font-medium text-(--pk-accent)")}>{name}</span>
+      {/* A chosen tool's glyph is the accent, hovered or not. */}
+      <HugeiconsIcon
+        strokeWidth={2}
+        icon={icon}
+        className={cn("size-4.5 shrink-0", selected && "text-(--pk-accent)")}
+      />
+      <span className={cn("min-w-0 flex-1 text-sm text-(--pk-ink)", selected && "font-medium")}>{name}</span>
       {selected && (
         <HugeiconsIcon strokeWidth={2.5} icon={Tick02Icon} className="size-4 shrink-0 text-(--pk-accent)" />
       )}

@@ -107,10 +107,11 @@ function Reasoning({ ui }: { ui: Ui }) {
       <TraceCollapsibleContent
         className={cn(
           "whitespace-pre-wrap",
-          // Opened again once it is done: a few lines, fading out at the end.
+          // Opened again once it is done: a few lines, fading out at the end
+          // on an eased ramp, so no line is cut.
           !running &&
             ui.thinkOpen &&
-            "max-h-[7.5rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
+            "max-h-[9rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_15%,rgb(0_0_0/0.9)_35%,rgb(0_0_0/0.68)_52%,rgb(0_0_0/0.42)_68%,rgb(0_0_0/0.2)_82%,rgb(0_0_0/0.06)_93%,transparent)]"
         )}
       >
         <Words text={REASONING} count={ui.thought} />
@@ -196,7 +197,7 @@ function StackTrace({ ui }: { ui: Ui }) {
               </TraceTitle>
             </TraceLine>
           ))}
-          <ol className="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+          <ol className="flex flex-col gap-1 overflow-x-auto py-1 pl-6 font-mono text-xs">
             {internal.map((frame) => (
               <li key={frame.line} className="whitespace-nowrap">
                 {frame.line}
