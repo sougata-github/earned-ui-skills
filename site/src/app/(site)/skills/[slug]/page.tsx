@@ -69,7 +69,8 @@ export default async function SkillPage({ params }: Props) {
               {MAKER_NAME}
             </a>
           </span>
-          <span aria-hidden>·</span>
+          {/* A pipe: a hairline the height of the words, in their colour. */}
+          <span aria-hidden className="h-3.5 w-px bg-current opacity-40" />
           <span>
             Updated <time dateTime={skill.updatedAt}>{updated(skill.updatedAt)}</time>
           </span>
