@@ -217,7 +217,7 @@ function StackTrace({ ui }: { ui: Ui }) {
 }
 
 /** The reply, streamed word by word across its blocks. */
-function Reply({ count }: { count: number }) {
+function Reply({ count, compact }: { count: number; compact: boolean }) {
   let left = count
   const shown: (Block & { count: number })[] = []
   for (const block of REPLY) {
@@ -234,7 +234,12 @@ function Reply({ count }: { count: number }) {
     else groups.push([block])
   }
   return (
-    <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-(--pk-ink)">
+    <div
+      className={cn(
+        "flex flex-col gap-3 text-(--pk-ink)",
+        compact ? "text-sm leading-6" : "text-[15px] leading-relaxed"
+      )}
+    >
       {groups.map((group, i) =>
         group[0].kind === "li" ? (
           <ul key={i} className="flex list-disc flex-col gap-1 pl-5 marker:text-(--pk-soft)">
@@ -258,11 +263,17 @@ function Reply({ count }: { count: number }) {
   )
 }
 
-export function Thread({ ui }: { ui: Ui }) {
+/** `compact`: a phone's held frame, in the smaller type a phone's chat uses. */
+export function Thread({ ui, compact = false }: { ui: Ui; compact?: boolean }) {
   if (!ui.submitting) return null
   return (
     <div className="flex flex-col gap-6">
-      <div className="pk-chip ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-(--pk-fill-strong) px-4 py-2.5 text-[15px] leading-relaxed">
+      <div
+        className={cn(
+          "pk-chip ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-(--pk-fill-strong)",
+          compact ? "px-3.5 py-2 text-sm leading-6" : "px-4 py-2.5 text-[15px] leading-relaxed"
+        )}
+      >
         {PROMPT}
       </div>
       {ui.think !== "off" && (
@@ -272,7 +283,7 @@ export function Thread({ ui }: { ui: Ui }) {
             {ui.task >= 0 && <Task ui={ui} />}
             {ui.stack !== "off" && <StackTrace ui={ui} />}
           </Trace>
-          {ui.replied > 0 && <Reply count={ui.replied} />}
+          {ui.replied > 0 && <Reply count={ui.replied} compact={compact} />}
         </div>
       )}
     </div>

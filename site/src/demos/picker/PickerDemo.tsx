@@ -346,10 +346,13 @@ export function PickerDemo() {
             "flex w-full min-w-0 flex-col gap-6 transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
             // The exit is quicker than the entrance.
             "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
-            mobile ? "h-full" : "max-w-[40rem]"
+            // A phone's held conversation is composed like Scratchit's phone
+            // panel: a card of the app's width, 380, centred, never the
+            // whole screen.
+            mobile ? "max-w-95" : "max-w-[40rem]"
           )}
         >
-          <div className={cn("w-full min-w-0", mobile && "min-h-0 flex-1")}>
+          <div className="w-full min-w-0">
             {/* The chat window, the glass frame around it. */}
             <div
               ref={windowRef}
@@ -359,7 +362,9 @@ export function PickerDemo() {
                 "relative flex flex-col overflow-visible rounded-[24px] bg-(--pk-surface) text-(--pk-ink) shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]",
                 "group-data-[fallback=true]/film:ring-8 group-data-[fallback=true]/film:ring-white/40",
                 mobile
-                  ? "h-full"
+                  ? // A fixed height, as pii-ai's homepage chat has on a phone:
+                    // the reply fades out above the composer.
+                    "h-[min(33rem,calc(100dvh-8rem))]"
                   : // The poster has no bar under it, so its window keeps the room.
                     "h-[min(40rem,calc(100dvh-10rem))] [.still_&]:h-[min(40rem,calc(100dvh-6rem))]"
               )}
@@ -375,8 +380,11 @@ export function PickerDemo() {
                 {/* Where the hand clicks outside a menu to close it: empty
                   thread, clear of every popup. */}
                 <span data-pk="outside" aria-hidden className="absolute top-[14%] left-[16%] size-1" />
-                <div ref={contentRef} className="px-5 pt-3 pb-6 will-change-transform sm:px-8">
-                  <Thread ui={ui} />
+                <div
+                  ref={contentRef}
+                  className={cn("px-5 pt-3 pb-6 will-change-transform", !mobile && "sm:px-8")}
+                >
+                  <Thread ui={ui} compact={mobile} />
                 </div>
               </div>
               <div className="p-3 sm:p-4">

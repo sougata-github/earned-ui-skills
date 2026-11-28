@@ -171,7 +171,10 @@ menu), pass `hold` to `useFilm`. The stage draws that one frame, redraws it
 when the window resizes, and never plays. No
 cursor, no pause button, no theme switch, nothing that scrolls. The frame
 is the outcome (the finished conversation, the card in Done), drawn at the
-product's own sizes, never scaled, and laid out once from the top. The
+product's own sizes, never scaled, and laid out once from the top. Compose
+it as a card, not the whole screen: the app's phone width (about 380px),
+centred, a fixed height (480 to 572px), the type a phone's chat uses, and
+what does not fit fading out at the end. The
 player can stay out of the phone's bundle entirely.
 
 ### 8. Review, frame by frame
