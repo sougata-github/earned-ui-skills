@@ -95,7 +95,7 @@ const PARAMS: {
   { key: "shadow", label: "Shadow", min: 0, max: 0.6, step: 0.01, digits: 2 },
 ]
 
-const START: GlassMaterial = {
+export const START: GlassMaterial = {
   bezel: 16,
   thickness: 42,
   ior: 1.22,
@@ -797,7 +797,7 @@ function Player({
   )
 }
 
-function Weather() {
+export function Weather() {
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="flex items-start justify-between">

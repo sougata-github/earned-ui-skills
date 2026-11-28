@@ -1,12 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { ArrowRight02Icon } from "@hugeicons/core-free-icons"
 
 import { CopyCommand } from "@/components/copy-command"
 import { FaqList } from "@/components/faq-list"
 import { JsonLd } from "@/components/json-ld"
-import { Poster } from "@/components/poster"
+import { SkillCard } from "@/components/skill-card"
 import { SHELL } from "@/components/site-chrome"
 import { HOME_FAQ } from "@/lib/faq"
 import { homeStructuredData, pageMetadata } from "@/lib/seo"
@@ -82,30 +79,11 @@ export default function HomePage() {
 
       <section id="skills" className={`${SHELL} scroll-mt-6`}>
         <h2 className="sr-only">The skills</h2>
-        <ul className="flex flex-col gap-4">
+        {/* Three in a row on a desktop, two on a tablet, one on a phone. */}
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SKILLS.map((skill) => (
             <li key={skill.slug}>
-              <Link
-                href={skill.href}
-                className="grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
-              >
-                <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
-                  <Poster src={skill.poster} alt={skill.posterAlt} />
-                </div>
-                <div className="flex flex-col justify-between gap-10 p-6 sm:p-8">
-                  <div>
-                    <p className="font-mono text-[12px] text-ink-soft">{skill.slug}</p>
-                    <h3 className="mt-4 font-heading text-[26px] leading-[1.1] font-medium tracking-tighter text-balance sm:text-[30px]">
-                      {skill.title}
-                    </h3>
-                    <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{skill.builds}</p>
-                  </div>
-                  <span className="flex items-center gap-2 text-[14px] font-semibold">
-                    See it live
-                    <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={2.5} className="size-4" />
-                  </span>
-                </div>
-              </Link>
+              <SkillCard skill={skill} />
             </li>
           ))}
         </ul>

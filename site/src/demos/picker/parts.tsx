@@ -528,11 +528,15 @@ export function Composer({
   mobile,
   caret,
   text,
+  compact = false,
 }: {
   ui: Ui
   mobile: boolean
   caret: boolean
   text: string
+  /** A small space (the home page's card): the trigger shows the model
+   *  alone, no effort word, no chevron. */
+  compact?: boolean
 }) {
   const model = byId.get(ui.model)!
   const effort = EFFORTS.find((e) => e.id === ui.effort)!
@@ -628,8 +632,16 @@ export function Composer({
           >
             <ProviderIcon provider={model.provider} className="size-4 shrink-0" />
             <span className="min-w-0 truncate">{shortName(model)}</span>
-            <span className="shrink-0 text-(--pk-soft) max-sm:hidden">{effort.name}</span>
-            <HugeiconsIcon strokeWidth={2.5} icon={ArrowUp01Icon} className="size-3 shrink-0 opacity-50 max-lg:hidden" />
+            {!compact && (
+              <>
+                <span className="shrink-0 text-(--pk-soft) max-sm:hidden">{effort.name}</span>
+                <HugeiconsIcon
+                  strokeWidth={2.5}
+                  icon={ArrowUp01Icon}
+                  className="size-3 shrink-0 opacity-50 max-lg:hidden"
+                />
+              </>
+            )}
           </Button>
 
           <Button

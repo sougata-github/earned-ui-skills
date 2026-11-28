@@ -1,0 +1,93 @@
+import Link from "next/link"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import {
+  CpuIcon,
+  CursorPointer01Icon,
+  DashboardSquare01Icon,
+  LayoutGridIcon,
+  SlidersHorizontalIcon,
+  UniversalAccessIcon,
+} from "@hugeicons/core-free-icons"
+
+import { ComposerSample, GlassSample, WidgetSample } from "@/components/skill-samples"
+import type { Skill } from "@/lib/skills"
+
+// A skill on the home page: a white card, its live sample on a muted panel
+// at the top, then the skill's name, its slug, two facts and See Live. The
+// sample is one real component from the skill's demo, never a screenshot.
+// The whole card is the link (a stretched link on See Live), and nothing
+// interactive sits inside it.
+
+type Card = {
+  name: string
+  facts: [{ icon: IconSvgElement; label: string }, { icon: IconSvgElement; label: string }]
+  Sample: () => React.ReactNode
+  /** The glass bends the sky, so its panel is the sky. The others are muted. */
+  sky?: boolean
+}
+
+const CARDS: Record<string, Card> = {
+  "liquid-glass-web": {
+    name: "Liquid glass",
+    facts: [
+      { icon: CpuIcon, label: "WebGL2" },
+      { icon: SlidersHorizontalIcon, label: "Tuning lab" },
+    ],
+    Sample: GlassSample,
+    sky: true,
+  },
+  "widget-bento-web": {
+    name: "Widget bento",
+    facts: [
+      { icon: DashboardSquare01Icon, label: "21 widgets" },
+      { icon: LayoutGridIcon, label: "Every screen" },
+    ],
+    Sample: WidgetSample,
+  },
+  "product-demo-web": {
+    name: "Product demo",
+    facts: [
+      { icon: CursorPointer01Icon, label: "Scripted cursor" },
+      { icon: UniversalAccessIcon, label: "UI SDK" },
+    ],
+    Sample: ComposerSample,
+  },
+}
+
+export function SkillCard({ skill }: { skill: Skill }) {
+  const card = CARDS[skill.slug]
+  if (!card) return null
+  const { Sample } = card
+  return (
+    <article className="relative flex h-full flex-col rounded-[34px] bg-tile-inner p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.14)] ring-1 ring-ink/5">
+      <div
+        className={
+          card.sky
+            ? "relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px]"
+            : "relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[24px] bg-tile"
+        }
+      >
+        <Sample />
+      </div>
+      <div className="flex flex-1 flex-col px-3 pt-6 pb-3">
+        <h3 className="font-heading text-[28px] leading-[1.05] font-medium tracking-tighter">{card.name}</h3>
+        <p className="mt-1.5 font-mono text-[13px] text-ink-soft">{skill.slug}</p>
+        <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+          {card.facts.map((fact) => (
+            <li key={fact.label} className="flex items-center gap-2">
+              <HugeiconsIcon icon={fact.icon} strokeWidth={2} className="size-4.5 text-ink-soft" />
+              <span className="font-medium">{fact.label}</span>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href={skill.href}
+          aria-label={`See Live: ${skill.slug}`}
+          className="mt-7 flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out after:absolute after:inset-0 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
+        >
+          See Live
+        </Link>
+      </div>
+    </article>
+  )
+}
