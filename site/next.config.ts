@@ -9,5 +9,7 @@ export default function config(phase: string): NextConfig {
     output: phase === PHASE_PRODUCTION_BUILD ? "export" : undefined,
     trailingSlash: true,
     images: { unoptimized: true },
+    // No dev badge: it shows inside the demos' frames and in recordings.
+    devIndicators: false,
   }
 }

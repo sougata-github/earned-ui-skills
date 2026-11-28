@@ -122,7 +122,7 @@ export default async function SkillPage({ params }: Props) {
           <ul className="mt-8 grid gap-4 md:grid-cols-2">
             {others.map((other) => (
               <li key={other.slug}>
-                <Link href={other.href} className="group block overflow-hidden rounded-[28px] bg-tile">
+                <Link href={other.href} className="block overflow-hidden rounded-[28px] bg-tile">
                   <div className="relative aspect-video overflow-hidden">
                     <img
                       src={other.poster}
@@ -130,7 +130,7 @@ export default async function SkillPage({ params }: Props) {
                       width={1600}
                       height={900}
                       loading="lazy"
-                      className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.02]"
+                      className="absolute inset-0 size-full object-cover"
                     />
                   </div>
                   <div className="p-6">

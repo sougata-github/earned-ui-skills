@@ -40,14 +40,14 @@ export const metadata: Metadata = pageMetadata({
 })
 
 // Demos that are not skills: built on a skill's code, shown in the same
-// list, live in their frame instead of a poster.
+// list. The card shows the demo's own poster frame (?still), static.
 const DEMOS = [
   {
     slug: "model-picker",
     label: "demo",
     title: "Minimal model picker",
     builds:
-      "A chat composer's model picker, with effort and speed, a plus menu and an upload sheet. Every popup over the photo is liquid glass, drawn by the liquid-glass-web renderer. Played as a film.",
+      "A chat composer's model picker, with effort and speed, a plus menu and an upload sheet, in a chat window framed in liquid glass by the liquid-glass-web renderer. Played as a film.",
     href: "/demo/model-picker/",
   },
 ]
@@ -98,7 +98,7 @@ export default function HomePage() {
             <li key={skill.slug}>
               <Link
                 href={skill.href}
-                className="group grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
+                className="grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
               >
                 <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
                   <img
@@ -106,7 +106,7 @@ export default function HomePage() {
                     alt={skill.posterAlt}
                     width={1600}
                     height={900}
-                    className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.02]"
+                    className="absolute inset-0 size-full object-cover"
                   />
                 </div>
                 <div className="flex flex-col justify-between gap-10 p-6 sm:p-8">
@@ -119,11 +119,7 @@ export default function HomePage() {
                   </div>
                   <span className="flex items-center gap-2 text-[14px] font-semibold">
                     See it live
-                    <HugeiconsIcon
-                      icon={ArrowRight02Icon}
-                      strokeWidth={2.5}
-                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                    />
+                    <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={2.5} className="size-4" />
                   </span>
                 </div>
               </Link>
@@ -133,13 +129,13 @@ export default function HomePage() {
             <li key={demo.slug}>
               <Link
                 href={demo.href}
-                className="group grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
+                className="grid overflow-hidden rounded-[28px] bg-tile lg:grid-cols-[1.4fr_1fr]"
               >
                 <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[23rem]">
-                  {/* The demo itself, playing: touches pass through to the
-                      link. Lazy, so it starts only when scrolled to. */}
+                  {/* The demo's poster frame, still: touches pass through to
+                      the link. Lazy, so it loads only when scrolled to. */}
                   <iframe
-                    src={`${demo.href}?embed`}
+                    src={`${demo.href}?embed&still`}
                     title={demo.title}
                     loading="lazy"
                     tabIndex={-1}
@@ -158,11 +154,7 @@ export default function HomePage() {
                   </div>
                   <span className="flex items-center gap-2 text-[14px] font-semibold">
                     See it live
-                    <HugeiconsIcon
-                      icon={ArrowRight02Icon}
-                      strokeWidth={2.5}
-                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                    />
+                    <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={2.5} className="size-4" />
                   </span>
                 </div>
               </Link>

@@ -123,6 +123,8 @@ export function buildScript(mobile: boolean) {
   // The still for reduced motion: the menu open, every choice made.
   const still = t
   go("model-trigger", toggle("model", false), 0.45)
+  // The poster: the picker's choices on the trigger, nothing open.
+  const pose = t
 
   // 3. A tool, after a look at adding files.
   go("plus", toggle("plus", true), 0.45)
@@ -170,7 +172,7 @@ export function buildScript(mobile: boolean) {
   wait(0.6)
 
   steps.sort((a, b) => a.at - b.at)
-  return { steps, length: t, still }
+  return { steps, length: t, still, pose }
 }
 
 export type Point = { x: number; y: number }

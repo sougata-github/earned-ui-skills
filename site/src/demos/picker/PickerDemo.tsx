@@ -25,7 +25,8 @@ import { PROMPT, buildScript, frameAt, start, type Point, type Popup, type Targe
 // A phone gets a touch that shows only around each tap, and full-width
 // sheets above the composer. Space pauses, R starts again, D switches the
 // theme. Reduced motion shows one still: the picker open with every choice
-// made.
+// made. `?still` (the home page's card) shows a poster instead: the choices
+// on the trigger, nothing open, no hand.
 
 const geist = Geist({ subsets: ["latin"], display: "swap" })
 
@@ -225,10 +226,13 @@ export function PickerDemo() {
     })
     resize.observe(canvas)
 
+    const poster = document.documentElement.classList.contains("still")
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduce) {
-      // Let React mount the still's choices, then draw it settled.
-      const ids = [50, 300, 700, 1300].map((ms) => window.setTimeout(() => draw(script.still), ms))
+    if (poster || reduce) {
+      if (poster && cursorRef.current) cursorRef.current.style.display = "none"
+      // Let React mount the frame's choices, then draw it settled.
+      const at = poster ? script.pose : script.still
+      const ids = [50, 300, 700, 1300].map((ms) => window.setTimeout(() => draw(at), ms))
       return () => {
         ids.forEach((id) => window.clearTimeout(id))
         resize.disconnect()
