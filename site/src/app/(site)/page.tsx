@@ -89,13 +89,13 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* Two answers side by side. On one grid (subgrid rows), so the
-          headings end on the same line and the answers start on the same
-          line, however the headings wrap. A hairline above, one between. */}
+      {/* Two answers side by side, on one grid (subgrid rows): the headings
+          start on the same line, and so do the answers, however far the
+          longer heading wraps. A hairline above the pair. */}
       <section className={`${SHELL} mt-24`}>
-        <div className="grid gap-12 border-t border-ink/10 pt-12 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-x-0 lg:gap-y-5 lg:pt-16">
-          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:pr-16">
-            <h2 className={`${H2} lg:self-end`}>What is an agent skill?</h2>
+        <div className="grid gap-12 border-t border-ink/10 pt-12 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-5">
+          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+            <h2 className={H2}>What is an agent skill?</h2>
             <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-soft">
               An agent skill is a folder of instructions that a coding agent loads when a task calls
               for it. It has a SKILL.md with a name, a description of when to use it and a workflow,
@@ -103,8 +103,8 @@ export default function HomePage() {
               your request matches, then loads the rest.
             </p>
           </article>
-          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:border-l lg:border-ink/10 lg:pl-16">
-            <h2 className={`${H2} lg:self-end`}>How is a skill different from a library?</h2>
+          <article className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+            <h2 className={H2}>How is a skill different from a library?</h2>
             <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-soft">
               A library gives you a fixed set of components. A skill gives your agent the workflow to
               build its own, in your stack, with your content. That is why every skill here starts
