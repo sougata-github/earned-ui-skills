@@ -19,9 +19,13 @@ import type { Skill } from "@/lib/skills"
 // The whole card is the link (a stretched link on See Live), and nothing
 // interactive sits inside it.
 
+/** A fact with its icon. `nudge`: an optical offset for a glyph whose weight
+ *  sits off its box's centre (a cursor's is up and to the left). */
+type Fact = { icon: IconSvgElement; label: string; nudge?: string }
+
 type Card = {
   name: string
-  facts: [{ icon: IconSvgElement; label: string }, { icon: IconSvgElement; label: string }]
+  facts: [Fact, Fact]
   Sample: () => React.ReactNode
   /** The glass bends the sky, so its panel is the sky. The others are muted. */
   sky?: boolean
@@ -48,7 +52,7 @@ const CARDS: Record<string, Card> = {
   "product-demo-web": {
     name: "Product demo",
     facts: [
-      { icon: Cursor02Icon, label: "Scripted cursor" },
+      { icon: Cursor02Icon, label: "Scripted cursor", nudge: "translate-x-px translate-y-[1.5px]" },
       { icon: UniversalAccessCircleIcon, label: "UI SDK" },
     ],
     Sample: ComposerSample,
@@ -76,7 +80,11 @@ export function SkillCard({ skill }: { skill: Skill }) {
         <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
           {card.facts.map((fact) => (
             <li key={fact.label} className="flex items-center gap-2">
-              <HugeiconsIcon icon={fact.icon} strokeWidth={2} className="size-4.5 text-ink-soft" />
+              <HugeiconsIcon
+                icon={fact.icon}
+                strokeWidth={2}
+                className={fact.nudge ? `size-4.5 text-ink-soft ${fact.nudge}` : "size-4.5 text-ink-soft"}
+              />
               <span className="font-medium">{fact.label}</span>
             </li>
           ))}
