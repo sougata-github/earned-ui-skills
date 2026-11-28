@@ -453,8 +453,13 @@ function PlusMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
  *  window over a light scrim (the film fades the scrim with the sheet). */
 export function UploadLayer() {
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-4">
-      <div data-scrim="upload" className="absolute inset-0 bg-black/20 opacity-0 will-change-[opacity] dark:bg-black/40" />
+    <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-[inherit] p-4">
+      {/* The scrim takes the window's corners, or its square ones darken
+          the glass frame outside them. */}
+      <div
+        data-scrim="upload"
+        className="absolute inset-0 rounded-[inherit] bg-black/20 opacity-0 will-change-[opacity] dark:bg-black/40"
+      />
       <PopupPanel id="upload" className="relative! w-[min(26rem,100%)]">
         <div className="flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between">
