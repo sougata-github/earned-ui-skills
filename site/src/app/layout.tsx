@@ -38,7 +38,9 @@ export const viewport: Viewport = {
 // Before the first paint: the saved theme, else the system's. A demo can
 // also be told its theme and mode in its address (?dark, ?light, ?still,
 // ?embed), and follows the page around it when the theme is switched there.
-const BOOT = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search),t=localStorage.getItem("theme");var dark=q.has("dark")?true:q.has("light")?false:t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.classList.toggle("dark",dark);if(q.has("still"))d.classList.add("still");if(q.has("embed"))d.classList.add("embed");addEventListener("storage",function(e){if(e.key==="theme"&&e.newValue)d.classList.toggle("dark",e.newValue==="dark")})}catch(e){}})()`
+// D switches the theme on every page, demos included (not while typing, not
+// with a modifier), and remembers it like the toggle in the header.
+const BOOT = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search),t=localStorage.getItem("theme");var dark=q.has("dark")?true:q.has("light")?false:t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.classList.toggle("dark",dark);if(q.has("still"))d.classList.add("still");if(q.has("embed"))d.classList.add("embed");addEventListener("storage",function(e){if(e.key==="theme"&&e.newValue)d.classList.toggle("dark",e.newValue==="dark")});addEventListener("keydown",function(e){if(e.key!=="d"&&e.key!=="D")return;if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;var t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))return;var n=!d.classList.contains("dark");d.classList.toggle("dark",n);try{localStorage.setItem("theme",n?"dark":"light")}catch(x){}})}catch(e){}})()`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

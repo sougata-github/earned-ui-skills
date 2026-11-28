@@ -209,9 +209,6 @@ export function WidgetWall() {
         e.preventDefault()
         setReplay((n) => n + 1)
       }
-      if (e.key === "d" && !e.metaKey && !e.ctrlKey) {
-        document.documentElement.classList.toggle("dark")
-      }
       if (e.key === "p" && !e.metaKey && !e.ctrlKey) setLive((on) => !on)
     }
     window.addEventListener("keydown", onKey)

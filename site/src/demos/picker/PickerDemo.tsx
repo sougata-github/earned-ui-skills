@@ -143,17 +143,29 @@ export function PickerDemo() {
       const marks = marker(find)
 
       // The theme: the page's own, switched while the hand has it switched.
-      // A switch cross-fades the whole frame (a view transition).
+      // A switch cross-fades the whole frame (a view transition). A switch
+      // from outside the film (D anywhere on the site, the page around a
+      // frame) becomes the page's own theme, so the hand's switch stays on
+      // top of it.
       const html = document.documentElement
       let base = html.classList.contains("dark")
       let flipped = false
+      let own = false
       const theme = (fade: boolean) => {
         const next = base !== flipped
         if (html.classList.contains("dark") === next) return
-        const apply = () => html.classList.toggle("dark", next)
+        const apply = () => {
+          own = true
+          html.classList.toggle("dark", next)
+        }
         if (fade && "startViewTransition" in document) document.startViewTransition(apply)
         else apply()
       }
+      const outside = new MutationObserver(() => {
+        if (own) own = false
+        else base = html.classList.contains("dark") !== flipped
+      })
+      outside.observe(html, { attributes: true, attributeFilter: ["class"] })
 
       // The thread's scroll: a glide toward the end of the answer, or only
       // as far as it takes to bring the part the film looks at into view.
@@ -253,17 +265,8 @@ export function PickerDemo() {
 
       return {
         draw,
-        key: (event: KeyboardEvent) => {
-          if (event.key !== "d" && event.key !== "D") return
-          base = !base
-          theme(false)
-          try {
-            localStorage.setItem("theme", base ? "dark" : "light")
-          } catch {
-            // Private mode: the switch still works for this page.
-          }
-        },
         dispose: () => {
+          outside.disconnect()
           flipped = false
           theme(false)
           resize.disconnect()
