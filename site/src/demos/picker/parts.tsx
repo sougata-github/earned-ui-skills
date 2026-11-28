@@ -24,12 +24,10 @@ import { MODELS, PROVIDERS } from "./catalog"
 import { ProviderIcon } from "./provider-icons"
 import type { Effort, Popup, Speed, Tab, Tool, Ui } from "./script"
 
-// The pieces of the model picker film. The composer is a solid surface at
-// the foot of the photo; every popup over the photo is liquid glass, drawn
-// by the skill's renderer under the HTML here. A popup is two layers: the
-// panel (`data-glass-panel`), never transformed, which the glass measures
-// for its final shape, and its content (`data-glass-content`), which the
-// film fades and lifts in as the glass grows out of its trigger.
+// The pieces of the model picker film: a chat app's composer and its popups,
+// solid surfaces inside a chat window that sits in a liquid glass frame on
+// the photo. Each popup (`data-popup`) is drawn closed until the film opens
+// it; the film scales it out of the control that opened it.
 //
 // Everything the cursor visits carries `data-pk`. The film sets
 // `data-hover` and `data-press` on it, so hover and press read as a hand's.
@@ -85,17 +83,14 @@ const LoaderIcon: IconSvgElement = [
   ],
 ]
 
-// A hand's look: a fill on hover, a press. On glass the fills are light.
-const onGlass =
-  "transition-[background-color,color,transform] duration-150 ease-out data-[hover]:bg-white/12 data-[press]:scale-[0.97]"
+// A hand's look: a fill on hover, a press.
 const onSolid =
   "transition-[background-color,color,transform] duration-150 ease-out data-[hover]:bg-(--pk-fill) data-[press]:scale-[0.97]"
 
-// ─── Glass popups ───────────────────────────────────────────────────────────
+// ─── Popups ─────────────────────────────────────────────────────────────────
 
-/** A glass popup: the panel the glass measures, the content the film lifts
- *  in. Hidden until the film opens it. */
-function GlassPopup({
+/** A popup, solid like the app's: hidden until the film opens it. */
+function PopupPanel({
   id,
   className,
   children,
@@ -106,21 +101,13 @@ function GlassPopup({
 }) {
   return (
     <div
-      data-glass-panel={id}
+      data-popup={id}
       className={cn(
-        "pointer-events-none absolute z-10 rounded-[22px] text-white",
-        // Without WebGL2 the glass cannot be drawn: a solid surface instead,
-        // never a backdrop blur standing in for it.
-        "group-data-[fallback=true]/film:bg-[oklch(0.24_0.01_250/0.86)]",
+        "pointer-events-none invisible absolute z-10 rounded-2xl bg-(--pk-surface) text-(--pk-ink) opacity-0 shadow-[0_10px_34px_-8px_rgb(0_0_0/0.28)] ring-1 ring-(--pk-line) will-change-[transform,opacity]",
         className
       )}
     >
-      <div
-        data-glass-content={id}
-        className="opacity-0 will-change-[transform,opacity,filter]"
-      >
-        {children}
-      </div>
+      {children}
     </div>
   )
 }
@@ -144,14 +131,14 @@ function Segments<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "relative inline-grid auto-cols-fr grid-flow-col rounded-2xl bg-white/12 p-1",
+        "relative inline-grid auto-cols-fr grid-flow-col rounded-2xl bg-(--pk-track) p-1",
         wide ? "h-10 w-full" : "h-8 shrink-0 [&_span[role=tab]]:px-2 [&_span[role=tab]]:text-xs"
       )}
     >
       {/* One thumb, gliding on the house curve. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-white/28 shadow-[0_1px_2px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-transform"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-(--pk-thumb) shadow-[0_1px_2px_rgb(0_0_0/0.1)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-transform"
         style={{
           width: `calc((100% - 0.5rem) / ${items.length})`,
           transform: `translate3d(${index * 100}%, 0, 0)`,
@@ -164,8 +151,8 @@ function Segments<T extends string>({
           aria-selected={item.id === active}
           data-pk={`${prefix}-${item.id}`}
           className={cn(
-            "relative z-10 flex min-w-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-medium text-white/65 transition-[color,transform] duration-150 ease-out data-[hover]:text-white data-[press]:scale-[0.97]",
-            item.id === active && "text-white"
+            "relative z-10 flex min-w-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-medium text-(--pk-soft) transition-[color,transform] duration-150 ease-out data-[hover]:text-(--pk-ink) data-[press]:scale-[0.97]",
+            item.id === active && "text-(--pk-ink)"
           )}
         >
           {item.icon && (
@@ -196,13 +183,13 @@ function Band({
   return (
     <div
       className={cn(
-        "flex shrink-0 border-t border-white/14",
+        "flex shrink-0 border-t border-(--pk-line)",
         wide ? "flex-col gap-3 px-4 pt-3 pb-4" : "items-center justify-between gap-3 px-3.5 py-2.5"
       )}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-medium">{title}</span>
-        <span className={cn("text-xs text-white/65", !wide && "truncate")}>{note}</span>
+        <span className={cn("text-xs text-(--pk-soft)", !wide && "truncate")}>{note}</span>
       </div>
       {children}
     </div>
@@ -222,10 +209,10 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
   const rail = (
     <div
       className={cn(
-        "shrink-0 [scrollbar-width:none] bg-white/6",
+        "shrink-0 [scrollbar-width:none] bg-(--pk-fill)",
         mobile
-          ? "w-full overflow-x-auto border-b border-white/14"
-          : "flex w-14 flex-col items-center overflow-y-auto border-r border-white/14 py-2"
+          ? "w-full overflow-x-auto border-b border-(--pk-line)"
+          : "flex w-14 flex-col items-center overflow-y-auto border-r border-(--pk-line) py-2"
       )}
     >
       <div className={mobile ? "flex w-max gap-2 px-2 py-2" : "flex flex-col items-center gap-2"}>
@@ -235,10 +222,10 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
             data-pk={`rail-${tab}`}
             aria-label={tab}
             className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-xl text-white/70",
-              onGlass,
-              "data-[hover]:text-white",
-              ui.tab === tab && "bg-white/18 text-white"
+              "grid size-9 shrink-0 place-items-center rounded-xl text-(--pk-soft)",
+              onSolid,
+              "data-[hover]:text-(--pk-ink)",
+              ui.tab === tab && "bg-(--pk-fill-strong) text-(--pk-ink)"
             )}
           >
             {tab === "favorites" ? (
@@ -270,16 +257,16 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
           <div
             key={m.id}
             data-pk={`model-${m.id}`}
-            className={cn("flex min-w-0 items-stretch rounded-xl text-sm", onGlass, selected && "bg-white/16")}
+            className={cn("flex min-w-0 items-stretch rounded-xl text-sm", onSolid, selected && "bg-(--pk-fill-strong)")}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-2">
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className={cn("truncate", selected && "font-medium")}>{m.name}</span>
                 {m.reasoning && (
-                  <HugeiconsIcon strokeWidth={2} icon={AiBrainIcon} className="size-3 shrink-0 text-white/65" />
+                  <HugeiconsIcon strokeWidth={2} icon={AiBrainIcon} className="size-3 shrink-0 text-(--pk-soft)" />
                 )}
               </span>
-              <span className="text-xs text-white/65">{m.description}</span>
+              <span className="text-xs text-(--pk-soft)">{m.description}</span>
             </div>
             <span
               data-pk={`heart-${m.id}`}
@@ -292,7 +279,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
                 icon={HeartIcon}
                 className={cn(
                   "size-4 transition-[color,transform] duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
-                  favorite ? "scale-100 fill-current text-(--pk-accent)" : "scale-90 text-white/60"
+                  favorite ? "scale-100 fill-current text-(--pk-accent)" : "scale-90 text-(--pk-soft)"
                 )}
               />
             </span>
@@ -326,7 +313,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
   )
 
   return (
-    <GlassPopup
+    <PopupPanel
       id="model"
       className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-[400px] max-w-full"}
     >
@@ -344,7 +331,7 @@ function ModelMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
         )}
         {bands}
       </div>
-    </GlassPopup>
+    </PopupPanel>
   )
 }
 
@@ -365,15 +352,15 @@ function Row({
     <span
       data-pk={pk}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl text-white/75",
-        onGlass,
-        "data-[hover]:text-white",
+        "flex w-full items-center gap-3 rounded-xl text-(--pk-soft)",
+        onSolid,
+        "data-[hover]:text-(--pk-ink)",
         roomy ? "px-3 py-2.5" : "px-2.5 py-2",
-        selected && "bg-white/16 text-white"
+        selected && "bg-(--pk-accent)/10 text-(--pk-accent) data-[hover]:bg-(--pk-accent)/14"
       )}
     >
       <HugeiconsIcon strokeWidth={2} icon={icon} className="size-4.5 shrink-0" />
-      <span className={cn("min-w-0 flex-1 text-sm text-white", selected && "font-medium")}>{name}</span>
+      <span className={cn("min-w-0 flex-1 text-sm text-(--pk-ink)", selected && "font-medium text-(--pk-accent)")}>{name}</span>
       {selected && (
         <HugeiconsIcon strokeWidth={2.5} icon={Tick02Icon} className="size-4 shrink-0 text-(--pk-accent)" />
       )}
@@ -383,7 +370,7 @@ function Row({
 
 function PlusMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
   return (
-    <GlassPopup id="plus" className={mobile ? "inset-x-0 bottom-full mb-2" : "bottom-full left-0 mb-2.5 w-60"}>
+    <PopupPanel id="plus" className={mobile ? "inset-x-0 bottom-full mb-2" : "bottom-full left-0 mb-2.5 w-60"}>
       <div className={cn("flex flex-col", mobile ? "gap-1 p-2" : "gap-0.5 p-1.5")}>
         <Row pk="add-files" icon={AttachmentIcon} name="Upload or add files" roomy={mobile} />
         {TOOLS.map((tool) => (
@@ -398,58 +385,54 @@ function PlusMenu({ ui, mobile }: { ui: Ui; mobile: boolean }) {
         ))}
         <Row pk="integrations" icon={PlugSocketIcon} name="Integrations" roomy={mobile} />
       </div>
-    </GlassPopup>
+    </PopupPanel>
   )
 }
 
-/** A minimal Add files sheet: the glyph and the words. Centred over the
- *  photo on a desktop, above the composer on a phone. */
-export function UploadSheet({ mobile }: { mobile: boolean }) {
+/** A minimal Add files sheet: the glyph and the words, centred in the chat
+ *  window over a light scrim (the film fades the scrim with the sheet). */
+export function UploadLayer() {
   return (
-    <GlassPopup
-      id="upload"
-      className={
-        mobile
-          ? "inset-x-0 bottom-full mb-2"
-          : "bottom-full left-1/2 mb-[max(2.5rem,8%)] w-[min(26rem,100%)] -translate-x-1/2"
-      }
-    >
-      <div className="flex flex-col gap-4 p-5">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Add files</span>
-          <span
-            data-pk="upload-close"
-            aria-label="Close"
-            className={cn("grid size-8 place-items-center rounded-lg text-white/75", onGlass, "data-[hover]:text-white")}
+    <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-4">
+      <div data-scrim="upload" className="absolute inset-0 bg-black/20 opacity-0 will-change-[opacity] dark:bg-black/40" />
+      <PopupPanel id="upload" className="relative! w-[min(26rem,100%)]">
+        <div className="flex flex-col gap-4 p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">Add files</span>
+            <span
+              data-pk="upload-close"
+              aria-label="Close"
+              className={cn("grid size-8 place-items-center rounded-lg text-(--pk-soft)", onSolid, "data-[hover]:text-(--pk-ink)")}
+            >
+              <HugeiconsIcon strokeWidth={2.5} icon={Cancel01Icon} className="size-4" />
+            </span>
+          </div>
+          <div
+            data-pk="upload-zone"
+            className="flex h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-(--pk-line-strong) text-(--pk-soft) transition-[background-color,border-color,color] duration-200 ease-out data-[hover]:border-(--pk-soft) data-[hover]:bg-(--pk-fill) data-[hover]:text-(--pk-ink)"
           >
-            <HugeiconsIcon strokeWidth={2.5} icon={Cancel01Icon} className="size-4" />
-          </span>
+            <HugeiconsIcon icon={UploadSquare01Icon} strokeWidth={1.5} className="size-8" />
+            <span className="text-sm font-medium">Click to upload</span>
+          </div>
         </div>
-        <div
-          data-pk="upload-zone"
-          className="flex h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/35 text-white/75 transition-[background-color,border-color,color] duration-200 ease-out data-[hover]:border-white/60 data-[hover]:bg-white/10 data-[hover]:text-white"
-        >
-          <HugeiconsIcon icon={UploadSquare01Icon} strokeWidth={1.5} className="size-8" />
-          <span className="text-sm font-medium">Click to upload</span>
-        </div>
-      </div>
-    </GlassPopup>
+      </PopupPanel>
+    </div>
   )
 }
 
 function RingCard({ mobile }: { mobile: boolean }) {
   return (
-    <GlassPopup id="ring" className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-48"}>
+    <PopupPanel id="ring" className={mobile ? "inset-x-0 bottom-full mb-2" : "right-0 bottom-full mb-2.5 w-48"}>
       <div className="flex flex-col gap-2 p-3.5 font-mono">
         <div className="flex items-center justify-between gap-3 text-xs">
           <span>1.2%</span>
-          <span className="text-white/65">5K / 412K</span>
+          <span className="text-(--pk-soft)">5K / 412K</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-white/16">
+        <div className="h-1 overflow-hidden rounded-full bg-(--pk-fill-strong)">
           <div className="h-full w-[1.2%] min-w-1 rounded-full bg-(--pk-accent)" />
         </div>
       </div>
-    </GlassPopup>
+    </PopupPanel>
   )
 }
 
@@ -482,13 +465,12 @@ export function Composer({
 
   return (
     <div className="relative w-full">
-      {/* The popups sit above the composer, over the photo. */}
+      {/* The popups open above the composer. */}
       <ModelMenu ui={ui} mobile={mobile} />
       <PlusMenu ui={ui} mobile={mobile} />
       <RingCard mobile={mobile} />
-      <UploadSheet mobile={mobile} />
 
-      <div className="relative rounded-[22px] border border-(--pk-line) bg-(--pk-surface) text-(--pk-ink) shadow-[0_8px_30px_rgb(0_0_0/0.18)]">
+      <div className="relative rounded-[22px] border border-(--pk-line) bg-(--pk-surface) text-(--pk-ink) shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         {/* The typing surface: the whole prompt reserves its final layout
             and characters arrive where they will live, so nothing reflows. */}
         <div
