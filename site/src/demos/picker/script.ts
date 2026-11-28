@@ -45,6 +45,8 @@ export type Ui = {
   stackOpen: boolean
   /** Reply words streamed so far. */
   replied: number
+  /** 0..1: the finished reply's share added to the context. */
+  answered: number
   /** What the thread scrolls to: an element by its `data-pk`, or null to
    *  follow the end of the answer. */
   focus: string | null
@@ -76,6 +78,7 @@ export const start = (): Ui => ({
   stack: "off",
   stackOpen: false,
   replied: 0,
+  answered: 0,
   focus: null,
 })
 
@@ -245,13 +248,19 @@ export function buildScript(mobile: boolean) {
   const replyFor = REPLY_WORDS / 24
   run(replyAt, replyFor, (ui, k) => (ui.replied = Math.ceil(k * REPLY_WORDS)))
   cue(replyAt + replyFor, (ui) => (ui.busy = false))
+  // The finished reply joins the context: the ring fills a little more.
+  run(replyAt + replyFor + 0.15, 1.2, (ui, k) => {
+    ui.answered = Math.round(k * k * (3 - 2 * k) * 100) / 100
+  })
 
   // 5. A look back: the hand opens the reasoning (the thread scrolls only
-  //    if it is out of view), a beat to read it, and the film fades out.
-  t = Math.max(t, replyAt + replyFor + 0.8)
+  //    if it is out of view), a beat to read it, closes it, and the film
+  //    fades out.
+  t = Math.max(t, replyAt + replyFor + 1.5)
   cue(t, (ui) => (ui.focus = "think"))
   wait(0.3)
   go("think", (ui) => (ui.thinkOpen = true), 2.2)
+  click((ui) => (ui.thinkOpen = false), 0.9)
   steps.push({ at: t, dur: 0, kind: "set", act: (ui) => (ui.shown = false) })
   wait(0.7)
 

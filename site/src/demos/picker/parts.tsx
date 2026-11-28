@@ -57,11 +57,15 @@ const TOOLS: { id: Tool; name: string; icon: IconSvgElement }[] = [
 ]
 
 // The context window: the prompt fills it as it is typed, to about 40K,
-// and the sent message keeps it there.
+// the sent message keeps it there, and the finished reply adds 20K.
 const CONTEXT_MAX = 412_000
 const CONTEXT_FULL = 40_000
+/** What the finished reply adds. */
+const CONTEXT_REPLY = 20_000
 const contextOf = (ui: Ui) =>
-  ui.submitting ? CONTEXT_FULL : Math.round((CONTEXT_FULL * ui.typed) / PROMPT_LENGTH)
+  ui.submitting
+    ? CONTEXT_FULL + CONTEXT_REPLY * ui.answered
+    : Math.round((CONTEXT_FULL * ui.typed) / PROMPT_LENGTH)
 
 // The trigger drops the family word the provider's mark already says.
 const FAMILY: Record<string, string> = {
