@@ -1,21 +1,25 @@
+import type { ReactNode } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons"
+
+import { WidgetSample } from "@/components/skill-samples"
 
 // A skill's live demo, in a frame on its page. The demo is its own page, so
 // inside the frame it fits the frame the way it fits any window.
 //
 // The frame's shape is set per demo. The glass bento and the film's chat
 // window need height on a phone. The wall is one screen at 16:9 from md
-// up, and below that it is a moving preview of its first tiles: touches
-// pass through to the page, and Open shows the whole wall.
-const FRAME: Record<string, { box: string; frame: string }> = {
+// up. Below md a wall does not fit, so a phone gets one of its tiles live
+// instead (the home page card's), and Open shows the whole wall.
+const FRAME: Record<string, { box: string; frame: string; phone?: ReactNode }> = {
   "liquid-glass-web": {
     box: "h-[41rem] lg:h-auto lg:aspect-[16/10]",
     frame: "",
   },
   "widget-bento-web": {
-    box: "aspect-[4/5] md:aspect-video",
-    frame: "pointer-events-none md:pointer-events-auto",
+    box: "aspect-video",
+    frame: "",
+    phone: <WidgetSample />,
   },
   // A chat window and the bar under it need height on a phone.
   "product-demo-web": {
@@ -31,7 +35,10 @@ export function DemoFrame({ slug, href, title }: { slug: string; href: string; t
       {/* A muted panel, the demo inset in it with concentric corners, so a
           demo that opens on white (the wall's opening) still has an edge. */}
       <div className="rounded-[34px] bg-tile p-2.5 sm:p-3">
-        <div className={`relative overflow-hidden rounded-[24px] bg-canvas ${shape.box}`}>
+        {shape.phone && <div className="grid place-items-center py-10 md:hidden">{shape.phone}</div>}
+        <div
+          className={`relative overflow-hidden rounded-[24px] bg-canvas ${shape.box} ${shape.phone ? "max-md:hidden" : ""}`}
+        >
           <iframe
             src={`${href}?embed`}
             title={title}
