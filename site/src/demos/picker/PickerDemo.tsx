@@ -438,7 +438,7 @@ export function PickerDemo() {
             )}
           >
             <p className="truncate text-sm font-medium [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
-              Model picker <span className="font-normal text-on-art/70">Custom video</span>
+              Model picker custom video
             </p>
             <button
               type="button"
