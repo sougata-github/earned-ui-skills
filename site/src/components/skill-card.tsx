@@ -90,13 +90,20 @@ export function SkillCard({ skill }: { skill: Skill }) {
             </li>
           ))}
         </ul>
+        {/* The link itself never transforms: a scaled element becomes the
+            box its stretched layer is measured against, so a press that
+            scaled it would shrink the layer to the button mid click, and a
+            press on the card would end off the link. The pill inside
+            takes the press. */}
         <Link
           href={skill.href}
           aria-label={`See Live: ${skill.slug}`}
-          className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out outline-none after:absolute after:inset-0 after:z-20 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
+          className="group/see mt-7 block rounded-full outline-none after:absolute after:inset-0 after:z-20 after:rounded-[34px]"
         >
-          See Live
-          <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2.5} className="size-4.5" />
+          <span className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out group-hover/see:opacity-90 group-active/see:scale-[0.98]">
+            See Live
+            <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2.5} className="size-4.5" />
+          </span>
         </Link>
       </div>
     </article>
