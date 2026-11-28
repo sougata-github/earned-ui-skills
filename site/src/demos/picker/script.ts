@@ -34,8 +34,9 @@ export const start = (): Ui => ({
   focused: false,
   open: { model: false, plus: false, upload: false, ring: false },
   since: { model: -9, plus: -9, upload: -9, ring: -9 },
-  tab: "favorites",
-  favorites: ["claude-opus-5-5", "gpt-6.2-sol"],
+  // The menu opens on the chosen model's provider, nothing hearted yet.
+  tab: "anthropic",
+  favorites: [],
   effort: "instant",
   speed: "standard",
   model: "claude-opus-5-5",
@@ -107,20 +108,16 @@ export function buildScript(mobile: boolean) {
   steps.push({ at: t, dur: 0, kind: "set", act: (ui) => (ui.shown = true) })
   wait(1.4)
 
-  // 1. The picker, opened once: a provider, a favourite, an effort and a
-  //    speed, then the model itself, whose pick closes the menu.
+  // 1. The picker, opened once on Anthropic: the model, a heart, an effort
+  //    and a speed, then a click outside closes it.
   go("model-trigger", toggle("model", true), 0.55)
-  go("rail-anthropic", (ui) => (ui.tab = "anthropic"))
+  go("model-claude-fable-5-2", (ui) => (ui.model = "claude-fable-5-2"), 0.45)
   go("heart-claude-fable-5-2", (ui) => ui.favorites.push("claude-fable-5-2"), 0.45)
   go("effort-high", (ui) => (ui.effort = "high"), 0.45)
   go("speed-fast", (ui) => (ui.speed = "fast"), 0.5)
   // The still for reduced motion: the menu open, every choice made.
   const still = t
-  go(
-    "model-claude-fable-5-2",
-    both((ui) => (ui.model = "claude-fable-5-2"), toggle("model", false)),
-    0.6
-  )
+  go("outside", toggle("model", false), 0.55)
   // The poster: the choices on the trigger, nothing open.
   const pose = t
 

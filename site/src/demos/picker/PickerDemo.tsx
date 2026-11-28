@@ -328,7 +328,10 @@ export function PickerDemo() {
             )}
           >
             {/* The thread: empty until the message is sent. */}
-            <div className="flex min-h-0 flex-1 flex-col justify-start overflow-hidden px-5 pt-6 sm:px-8">
+            <div className="relative flex min-h-0 flex-1 flex-col justify-start overflow-hidden px-5 pt-6 sm:px-8">
+              {/* Where the hand clicks outside a menu to close it: empty
+                  thread, clear of every popup. */}
+              <span data-pk="outside" aria-hidden className="absolute top-[14%] left-[16%] size-1" />
               {ui.submitting && (
                 <div className="pk-chip ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-(--pk-fill-strong) px-4 py-2.5 text-[15px] leading-relaxed">
                   {PROMPT}
