@@ -95,7 +95,7 @@ const PARAMS: {
   { key: "shadow", label: "Shadow", min: 0, max: 0.6, step: 0.01, digits: 2 },
 ]
 
-export const START: GlassMaterial = {
+const START: GlassMaterial = {
   bezel: 16,
   thickness: 42,
   ior: 1.22,

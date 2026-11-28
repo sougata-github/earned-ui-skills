@@ -5,9 +5,10 @@ import { Geist } from "next/font/google"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { PauseIcon, PlayIcon } from "@hugeicons/core-free-icons"
 
+import { MATERIAL } from "@/demos/glass/tuned"
 import { frameAt, glide, nearest, openness, smooth, spring } from "@/skill/film/film"
 import { Hand, PauseButton, drawHand, marker, measure, useFilm, useHand } from "@/skill/film/stage"
-import { GlassStage, type GlassMaterial } from "@/skill/glass/glass"
+import { GlassStage } from "@/skill/glass/glass"
 
 import { Composer, UploadLayer } from "./parts"
 import { PICKER_CSS } from "./tokens"
@@ -49,25 +50,6 @@ import { Navbar, Thread } from "./thread"
 const geist = Geist({ subsets: ["latin"], display: "swap" })
 
 const IMAGE = { src: "/glass/sky-3712.avif", fallback: "/glass/sky-3712.webp" }
-
-// The frame's material, tuned by eye on the glass demo's panel (human,
-// 2026-11-28).
-const MATERIAL: GlassMaterial = {
-  lightAngle: 140,
-  thickness: 76,
-  bezel: 5,
-  ior: 1.04,
-  dispersion: 0.016,
-  frost: 6.5,
-  rim: 0.55,
-  specular: 0.77,
-  shadow: 0.2,
-  magnify: 1,
-  tint: 0,
-  tintColor: [1, 1, 1],
-  dim: 0.06,
-  blend: 0,
-}
 
 /** The glass frame's width around the window, CSS px. */
 const BEZEL = 10

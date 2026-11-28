@@ -10,7 +10,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Geist } from "next/font/google"
 
-import { START as GLASS_LOOK, Weather } from "@/demos/glass/GlassDemo"
+import { Weather } from "@/demos/glass/GlassDemo"
+import { MATERIAL } from "@/demos/glass/tuned"
 import { Composer } from "@/demos/picker/parts"
 import { PROMPT, start } from "@/demos/picker/script"
 import { PICKER_CSS } from "@/demos/picker/tokens"
@@ -38,18 +39,25 @@ export function GlassSample() {
       return
     }
     const stage = new GlassStage(canvas)
-    stage.setMaterial(GLASS_LOOK)
+    stage.setMaterial(MATERIAL)
     stage.setMaterialize(1)
     stage.setFocus(0.5, 0.45)
     let ready = false
+    let raf = 0
     const draw = () => {
       if (!ready) return
       stage.setShapes(measureShapes(canvas, [glass]))
       stage.render()
     }
+    // The sky fades in over 600ms, and the renderer has to be drawn every
+    // frame while it does. One draw at load would show the first, dark one.
+    const fade = () => {
+      draw()
+      if (stage.fading) raf = requestAnimationFrame(fade)
+    }
     void stage.setImage(SKY.src, SKY.fallback).then(() => {
       ready = true
-      draw()
+      fade()
     })
     const resize = new ResizeObserver(() => {
       stage.resize()
@@ -57,6 +65,7 @@ export function GlassSample() {
     })
     resize.observe(canvas)
     return () => {
+      cancelAnimationFrame(raf)
       resize.disconnect()
       stage.dispose()
     }
