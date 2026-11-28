@@ -44,7 +44,10 @@ const BOOT = `(function(){try{var d=document.documentElement,q=new URLSearchPara
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={onest.variable} suppressHydrationWarning>
+    // data-scroll-behavior: Next 16 turns the smooth scroll off during a
+    // route change only when this is set. Without it, going back animates
+    // the restored scroll, and the page seems to scroll down by itself.
+    <html lang="en" className={onest.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <link rel="preconnect" href="https://api.fontshare.com" />

@@ -156,6 +156,8 @@ body {
   border-radius: 6px;
   background: var(--ink-faint);
   color: var(--ink);
+  /* A short token never breaks across lines (`?at=` split after the ?). */
+  white-space: nowrap;
 }
 .prose a {
   color: var(--ink);

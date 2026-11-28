@@ -6,7 +6,7 @@ import { CopyCommand } from "@/components/copy-command"
 import { DemoFrame } from "@/components/demo-frame"
 import { FaqList } from "@/components/faq-list"
 import { JsonLd } from "@/components/json-ld"
-import { Poster } from "@/components/poster"
+import { SkillCard } from "@/components/skill-card"
 import { Mdx } from "@/components/mdx"
 import { SHELL } from "@/components/site-chrome"
 import { pageMetadata, skillStructuredData } from "@/lib/seo"
@@ -62,12 +62,17 @@ export default async function SkillPage({ params }: Props) {
         <p className="mt-6 max-w-[44rem] text-[17px] leading-relaxed text-ink-soft sm:text-[18px]">
           {skill.description}
         </p>
-        <p className="mt-4 text-[13px] text-ink-soft">
-          By{" "}
-          <a href={MAKER_URL} className="underline underline-offset-3">
-            {MAKER_NAME}
-          </a>
-          . Updated <time dateTime={skill.updatedAt}>{updated(skill.updatedAt)}</time>.
+        <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-ink-soft">
+          <span>
+            By{" "}
+            <a href={MAKER_URL} className="underline underline-offset-3 hover:text-ink">
+              {MAKER_NAME}
+            </a>
+          </span>
+          <span aria-hidden>·</span>
+          <span>
+            Updated <time dateTime={skill.updatedAt}>{updated(skill.updatedAt)}</time>
+          </span>
         </p>
         <div className="mt-8 flex max-w-full flex-col gap-3 lg:flex-row lg:items-center">
           <CopyCommand command={skill.install} />
@@ -120,18 +125,11 @@ export default async function SkillPage({ params }: Props) {
       {others.length > 0 && (
         <section className={`${SHELL} mt-20`}>
           <h2 className={H2}>More skills</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          {/* The home page's cards, at the home page's size. */}
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((other) => (
               <li key={other.slug}>
-                <Link href={other.href} className="block overflow-hidden rounded-[28px] bg-tile">
-                  <div className="relative aspect-video overflow-hidden">
-                    <Poster src={other.poster} alt={other.posterAlt} lazy />
-                  </div>
-                  <div className="p-6">
-                    <p className="font-mono text-[12px] text-ink-soft">{other.slug}</p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{other.builds}</p>
-                  </div>
-                </Link>
+                <SkillCard skill={other} />
               </li>
             ))}
           </ul>
