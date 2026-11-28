@@ -334,19 +334,22 @@ export function PickerDemo() {
       {/* The sky, full bleed. The glass frame is drawn on it. */}
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
 
-      <div className="absolute inset-0 grid place-items-center p-6 sm:p-10">
+      {/* One column as wide as the screen (minmax(0, 1fr)), never as wide as
+          the longest line in the thread: a truncated line must not widen
+          the window. */}
+      <div className="absolute inset-0 grid grid-cols-1 place-items-center p-6 sm:p-10">
         {/* The window and the bar under it arrive and leave together. */}
         <div
           data-film
           data-shown={ui.shown}
           className={cn(
-            "flex w-full flex-col gap-6 transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
+            "flex w-full min-w-0 flex-col gap-6 transition-[opacity,translate,scale,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-opacity",
             // The exit is quicker than the entrance.
             "data-[shown=false]:translate-y-3 data-[shown=false]:scale-[0.98] data-[shown=false]:opacity-0 data-[shown=false]:blur-sm data-[shown=false]:duration-300",
             mobile ? "h-full" : "max-w-[40rem]"
           )}
         >
-          <div className={cn("w-full", mobile && "min-h-0 flex-1")}>
+          <div className={cn("w-full min-w-0", mobile && "min-h-0 flex-1")}>
             {/* The chat window, the glass frame around it. */}
             <div
               ref={windowRef}
