@@ -663,11 +663,12 @@ export function GlassDemo() {
       </div>
 
       {/* Stop or play the script. Solid, like the panel: a tool, not part
-          of the scene. */}
+          of the scene. Left out where the demo is framed on its skill's
+          page (`.embed`): there it only plays. */}
       <button
         type="button"
         data-action="toggle"
-        className="absolute bottom-3 left-3 h-9 cursor-pointer rounded-full bg-on-art-inverse/85 px-4 text-[12px] font-medium ring-1 ring-on-art/10 transition-colors duration-150 group-data-[fallback=true]/demo:hidden hover:bg-on-art-inverse sm:bottom-4 sm:left-4"
+        className="absolute bottom-3 left-3 h-9 cursor-pointer rounded-full bg-on-art-inverse/85 px-4 text-[12px] font-medium ring-1 ring-on-art/10 transition-colors duration-150 group-data-[fallback=true]/demo:hidden hover:bg-on-art-inverse sm:bottom-4 sm:left-4 [.embed_&]:hidden"
       >
         <span className="group-data-[playing=true]/demo:hidden">Play the script</span>
         <span className="hidden group-data-[playing=true]/demo:inline">Stop and try it</span>
