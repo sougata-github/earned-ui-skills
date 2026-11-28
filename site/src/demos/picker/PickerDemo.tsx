@@ -359,13 +359,15 @@ export function PickerDemo() {
           />
         ) : (
           <>
+            {/* The arrow after macOS's own: a head of about 45 degrees and a
+                short tail with rounded ends. Its tip sits on the point. */}
             <svg
               ref={arrowRef}
-              viewBox="0 0 20 22"
-              className="absolute -top-px -left-px h-[22px] w-5 origin-top-left drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
+              viewBox="0 0 20 24"
+              className="absolute -top-0.5 -left-0.5 h-6 w-5 origin-[2px_2px] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.3)] transition-[opacity,transform] duration-100 ease-out"
             >
               <path
-                d="M1.5 1.2v17.3l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5 6.4-.4z"
+                d="M2 2V18.4L5.9 14.7L8.2 19.8Q8.7 20.9 9.8 20.4L11.3 19.7Q12.4 19.2 11.9 18.1L9.7 13.4H14.3Z"
                 fill="black"
                 stroke="white"
                 strokeWidth="1.4"
