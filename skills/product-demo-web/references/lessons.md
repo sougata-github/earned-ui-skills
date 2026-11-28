@@ -88,31 +88,36 @@ From the model picker film and from Scratchit's landing demo.
 21. **The glass frame stayed where the window had been after a resize.**
     A held frame was drawn a few times at load and never again. Fix: redraw
     a held frame whenever the stage changes size.
+22. **The held conversation ran off the right edge of a phone.** The stage
+    was centred in a grid whose one column took the width of the longest
+    line it could not wrap, a truncated stack trace title. Fix: a column of
+    `minmax(0, 1fr)` (`grid-cols-1`) and `min-width: 0` on the wrappers, so
+    a truncated line truncates instead of widening the stage.
 
 ## Look
 
-22. **Glass popups over the film read as muddy.** Fix: solid popups in the
+23. **Glass popups over the film read as muddy.** Fix: solid popups in the
     app's own surface. Glass, if any, frames the stage.
-23. **A chosen tool's glyph went dark on hover.** The hover colour won over
+24. **A chosen tool's glyph went dark on hover.** The hover colour won over
     the selected colour. Fix: a selected state's colour on the glyph itself,
     so hover cannot take it.
-24. **The avatar failed to load.** A film depends on nothing from the
+25. **The avatar failed to load.** A film depends on nothing from the
     network. Fix: a drawn avatar (the accent, a gradient to the bottom
     right).
-25. **A reopened block's fade ended in a hard band.** Fix: an eased mask
+26. **A reopened block's fade ended in a hard band.** Fix: an eased mask
     with six stops, clear at the bottom.
-26. **A label read half bright, half muted.** Two weights in one short
+27. **A label read half bright, half muted.** Two weights in one short
     label read as one half disabled. Fix: one style.
-27. **The pause button was see-through over the sky.** Fix: solid, with a
+28. **The pause button was see-through over the sky.** Fix: solid, with a
     soft shadow, and it arrives and leaves with the stage.
 
 ## Accessibility
 
-28. **A keyboard user tabbed into controls that did nothing.** The film
+29. **A keyboard user tabbed into controls that did nothing.** The film
     owned them. Fix: the window is `inert`, the stage is a labelled group
     with a description, and the pause button is the one control.
-29. **The pause button was named "Pause or play".** Fix: its name is the
+30. **The pause button was named "Pause or play".** Fix: its name is the
     action it takes now.
-30. **Controls built from spans had no roles or states.** Fix: UI SDK
+31. **Controls built from spans had no roles or states.** Fix: UI SDK
     primitives, controlled by the film, styled as before. The look did not
     change and the page gained every role and state.
