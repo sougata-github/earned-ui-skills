@@ -1,12 +1,13 @@
 import Link from "next/link"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import {
+  ArrowUpRight01Icon,
   CpuIcon,
-  CursorPointer01Icon,
+  Cursor02Icon,
   DashboardSquare01Icon,
   LayoutGridIcon,
   SlidersHorizontalIcon,
-  UniversalAccessIcon,
+  UniversalAccessCircleIcon,
 } from "@hugeicons/core-free-icons"
 
 import { ComposerSample, GlassSample, WidgetSample } from "@/components/skill-samples"
@@ -47,8 +48,8 @@ const CARDS: Record<string, Card> = {
   "product-demo-web": {
     name: "Product demo",
     facts: [
-      { icon: CursorPointer01Icon, label: "Scripted cursor" },
-      { icon: UniversalAccessIcon, label: "UI SDK" },
+      { icon: Cursor02Icon, label: "Scripted cursor" },
+      { icon: UniversalAccessCircleIcon, label: "UI SDK" },
     ],
     Sample: ComposerSample,
   },
@@ -83,9 +84,10 @@ export function SkillCard({ skill }: { skill: Skill }) {
         <Link
           href={skill.href}
           aria-label={`See Live: ${skill.slug}`}
-          className="mt-7 flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out after:absolute after:inset-0 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
+          className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-canvas transition-[opacity,scale] duration-150 ease-out after:absolute after:inset-0 after:rounded-[34px] hover:opacity-90 active:scale-[0.98]"
         >
           See Live
+          <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2.5} className="size-4.5" />
         </Link>
       </div>
     </article>
